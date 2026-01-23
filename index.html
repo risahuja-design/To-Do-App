@@ -12,15 +12,15 @@
         }
 
         :root {
-            --sage-green: #8B9D83;
-            --sage-green-light: #A8B89D;
+            --sage-green: #6B8E23;
+            --sage-green-light: #9ACD32;
             --warm-beige: #F5E6D3;
             --warm-beige-dark: #E8DCC4;
             --text-dark: #4A4A4A;
             --text-light: #6B6B6B;
             --border-color: #D4C4B0;
-            --shadow: rgba(139, 157, 131, 0.15);
-            --hover: rgba(139, 157, 131, 0.1);
+            --shadow: rgba(107, 142, 35, 0.15);
+            --hover: rgba(107, 142, 35, 0.1);
         }
 
         body {
@@ -39,13 +39,13 @@
 
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         h1 {
             font-size: 2.5rem;
             color: var(--sage-green);
-            font-weight: 300;
+            font-weight: 800;
             letter-spacing: -0.5px;
             margin-bottom: 10px;
         }
@@ -54,6 +54,42 @@
             color: var(--text-light);
             font-size: 1rem;
             font-weight: 300;
+        }
+
+        .dashboard {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-item {
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .dashboard-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .dashboard-value {
+            font-size: 1.3rem;
+            color: var(--sage-green);
+            font-weight: 600;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
         }
 
         .controls {
@@ -237,80 +273,116 @@
             background: var(--hover);
         }
 
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-right: 10px;
+            accent-color: var(--sage-green);
+        }
+
+        .task.completing {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .task.archiving {
+            animation: slideToArchive 0.5s ease-out forwards;
+        }
+
+        @keyframes slideToArchive {
+            to {
+                opacity: 0;
+                transform: translateX(-100%);
+            }
+        }
+
+        .subtasks {
+            margin-top: 10px;
+            margin-left: 30px;
+            padding-left: 15px;
+            border-left: 2px solid var(--border-color);
+        }
+
+        .subtask {
+            display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 12px;
-            padding: 30px;
-            max-width: 500px;
-            width: 100%;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            font-size: 1.5rem;
-            color: var(--sage-green);
-            margin-bottom: 20px;
-            font-weight: 600;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
+            padding: 8px 0;
+            font-size: 0.9rem;
             color: var(--text-dark);
-            font-weight: 500;
-            font-size: 0.95rem;
         }
 
-        input, textarea, select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            transition: border-color 0.3s;
-            background: var(--warm-beige);
+        .subtask input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: var(--sage-green);
         }
 
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: var(--sage-green);
+        .subtask.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
         }
 
-        textarea {
-            resize: vertical;
-            min-height: 100px;
+        .subtask-text {
+            flex: 1;
+            cursor: text;
+            padding: 2px 4px;
+            border-radius: 4px;
         }
 
-        .form-actions {
+        .subtask-text:hover {
+            background: var(--hover);
+        }
+
+        .add-subtask-btn {
+            background: none;
+            border: none;
+            color: var(--sage-green);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 5px 10px;
+            margin-top: 5px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            box-shadow: none;
             display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-            margin-top: 25px;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .add-subtask-btn:hover {
+            background: var(--hover);
+            transform: none;
+        }
+
+        .add-task-inline {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(107, 142, 35, 0.05);
+            border-radius: 8px;
+            border: 2px dashed var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .add-task-inline:hover {
+            border-color: var(--sage-green);
+            background: rgba(107, 142, 35, 0.1);
+        }
+
+        .add-task-inline input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            padding: 8px;
+            color: var(--text-dark);
+        }
+
+        .add-task-inline input:focus {
+            outline: none;
+        }
+
+        .add-task-inline input::placeholder {
+            color: var(--text-light);
         }
 
         .archive {
@@ -375,6 +447,15 @@
                 font-size: 2rem;
             }
 
+            .dashboard {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .dashboard-item {
+                width: 100%;
+            }
+
             .matrix {
                 grid-template-columns: 1fr;
             }
@@ -390,10 +471,6 @@
 
             button {
                 width: 100%;
-            }
-
-            .modal-content {
-                padding: 20px;
             }
         }
 
@@ -419,12 +496,26 @@
 <body>
     <div class="container">
         <header>
-            <h1>Eisenhower Matrix</h1>
-            <p class="subtitle">Organize tasks by urgency and importance</p>
+            <h1>Things to do</h1>
         </header>
 
+        <div class="dashboard">
+            <div class="dashboard-item">
+                <div class="dashboard-label">Date</div>
+                <div class="dashboard-value" id="currentDate"></div>
+            </div>
+            <div class="dashboard-item">
+                <div class="dashboard-label">Time</div>
+                <div class="dashboard-value" id="currentTime"></div>
+            </div>
+            <div class="dashboard-item">
+                <div class="dashboard-label">Weather - New Delhi</div>
+                <div class="weather-icon" id="weatherIcon">🌤️</div>
+                <div class="dashboard-value" id="weatherTemp"></div>
+            </div>
+        </div>
+
         <div class="controls">
-            <button id="addTaskBtn">+ Add New Task</button>
             <button id="toggleViewBtn" class="secondary">View Archive</button>
         </div>
 
@@ -436,6 +527,9 @@
                         <div class="quadrant-subtitle">Urgent & Important</div>
                     </div>
                     <div class="task-list" id="urgent-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-important">
+                    </div>
                 </div>
 
                 <div class="quadrant" data-quadrant="not-urgent-important">
@@ -444,6 +538,9 @@
                         <div class="quadrant-subtitle">Not Urgent & Important</div>
                     </div>
                     <div class="task-list" id="not-urgent-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-important">
+                    </div>
                 </div>
 
                 <div class="quadrant" data-quadrant="urgent-not-important">
@@ -452,6 +549,9 @@
                         <div class="quadrant-subtitle">Urgent & Not Important</div>
                     </div>
                     <div class="task-list" id="urgent-not-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-not-important">
+                    </div>
                 </div>
 
                 <div class="quadrant" data-quadrant="not-urgent-not-important">
@@ -460,6 +560,9 @@
                         <div class="quadrant-subtitle">Not Urgent & Not Important</div>
                     </div>
                     <div class="task-list" id="not-urgent-not-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-not-important">
+                    </div>
                 </div>
             </div>
         </div>
@@ -475,43 +578,6 @@
         </div>
     </div>
 
-    <!-- Add Task Modal -->
-    <div id="taskModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">Add New Task</div>
-            <form id="taskForm">
-                <div class="form-group">
-                    <label for="taskTitle">Task Title *</label>
-                    <input type="text" id="taskTitle" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="taskDescription">Description</label>
-                    <textarea id="taskDescription"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="taskDeadline">Deadline / Reminder</label>
-                    <input type="datetime-local" id="taskDeadline">
-                </div>
-
-                <div class="form-group">
-                    <label for="taskQuadrant">Quadrant *</label>
-                    <select id="taskQuadrant" required>
-                        <option value="urgent-important">Urgent & Important (Do First)</option>
-                        <option value="not-urgent-important">Not Urgent & Important (Schedule)</option>
-                        <option value="urgent-not-important">Urgent & Not Important (Delegate)</option>
-                        <option value="not-urgent-not-important">Not Urgent & Not Important (Eliminate)</option>
-                    </select>
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" id="cancelBtn" class="secondary">Cancel</button>
-                    <button type="submit">Add Task</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
     <script>
         // Task Manager Application
@@ -527,6 +593,61 @@
                 this.renderTasks();
                 this.renderArchive();
                 this.attachEventListeners();
+                this.initDashboard();
+            }
+
+            initDashboard() {
+                this.updateDateTime();
+                setInterval(() => this.updateDateTime(), 1000);
+                this.fetchWeather();
+                // Update weather every 30 minutes
+                setInterval(() => this.fetchWeather(), 30 * 60 * 1000);
+            }
+
+            updateDateTime() {
+                const now = new Date();
+
+                // Format date
+                const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const dateStr = now.toLocaleDateString('en-US', dateOptions);
+                document.getElementById('currentDate').textContent = dateStr;
+
+                // Format time (12-hour with AM/PM)
+                const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+                const timeStr = now.toLocaleTimeString('en-US', timeOptions);
+                document.getElementById('currentTime').textContent = timeStr;
+            }
+
+            async fetchWeather() {
+                try {
+                    // Using wttr.in for simple weather (no API key needed)
+                    const response = await fetch('https://wttr.in/New_Delhi?format=j1');
+                    const data = await response.json();
+
+                    const temp = data.current_condition[0].temp_C;
+                    const weatherDesc = data.current_condition[0].weatherDesc[0].value;
+
+                    document.getElementById('weatherTemp').textContent = `${temp}°C`;
+
+                    // Set weather icon based on description
+                    const icon = this.getWeatherIcon(weatherDesc);
+                    document.getElementById('weatherIcon').textContent = icon;
+                } catch (error) {
+                    console.error('Weather fetch failed:', error);
+                    document.getElementById('weatherTemp').textContent = '--°C';
+                    document.getElementById('weatherIcon').textContent = '🌤️';
+                }
+            }
+
+            getWeatherIcon(description) {
+                const desc = description.toLowerCase();
+                if (desc.includes('sunny') || desc.includes('clear')) return '☀️';
+                if (desc.includes('cloud')) return '☁️';
+                if (desc.includes('rain') || desc.includes('drizzle')) return '🌧️';
+                if (desc.includes('thunder') || desc.includes('storm')) return '⛈️';
+                if (desc.includes('snow')) return '❄️';
+                if (desc.includes('mist') || desc.includes('fog')) return '🌫️';
+                return '🌤️';
             }
 
             // Load tasks from localStorage
@@ -561,10 +682,11 @@
                 const task = {
                     id: this.generateId(),
                     title: taskData.title,
-                    description: taskData.description,
-                    deadline: taskData.deadline,
+                    description: taskData.description || '',
+                    deadline: taskData.deadline || '',
                     quadrant: taskData.quadrant,
-                    created: new Date().toISOString()
+                    created: new Date().toISOString(),
+                    subtasks: []
                 };
 
                 if (!this.tasks[task.quadrant]) {
@@ -574,6 +696,38 @@
                 this.tasks[task.quadrant].push(task);
                 this.saveTasks();
                 this.renderTasks();
+            }
+
+            // Add subtask
+            addSubtask(taskId, quadrant, subtaskText) {
+                if (this.tasks[quadrant]) {
+                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+                    if (task) {
+                        if (!task.subtasks) task.subtasks = [];
+                        task.subtasks.push({
+                            id: this.generateId(),
+                            text: subtaskText,
+                            completed: false
+                        });
+                        this.saveTasks();
+                        this.renderTasks();
+                    }
+                }
+            }
+
+            // Toggle subtask completion
+            toggleSubtask(taskId, quadrant, subtaskId) {
+                if (this.tasks[quadrant]) {
+                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+                    if (task && task.subtasks) {
+                        const subtask = task.subtasks.find(st => st.id === subtaskId);
+                        if (subtask) {
+                            subtask.completed = !subtask.completed;
+                            this.saveTasks();
+                            this.renderTasks();
+                        }
+                    }
+                }
             }
 
             // Delete task
@@ -586,18 +740,29 @@
             }
 
             // Complete task (move to archive)
-            completeTask(taskId, quadrant) {
+            completeTask(taskId, quadrant, taskElement) {
                 if (this.tasks[quadrant]) {
                     const taskIndex = this.tasks[quadrant].findIndex(t => t.id === taskId);
                     if (taskIndex !== -1) {
                         const task = this.tasks[quadrant][taskIndex];
-                        task.completed = new Date().toISOString();
-                        this.archive.unshift(task);
-                        this.tasks[quadrant].splice(taskIndex, 1);
-                        this.saveTasks();
-                        this.saveArchive();
-                        this.renderTasks();
-                        this.renderArchive();
+
+                        // Add strikethrough immediately
+                        taskElement.classList.add('completing');
+
+                        // After 1 second, animate to archive
+                        setTimeout(() => {
+                            taskElement.classList.add('archiving');
+
+                            setTimeout(() => {
+                                task.completed = new Date().toISOString();
+                                this.archive.unshift(task);
+                                this.tasks[quadrant].splice(taskIndex, 1);
+                                this.saveTasks();
+                                this.saveArchive();
+                                this.renderTasks();
+                                this.renderArchive();
+                            }, 500);
+                        }, 1000);
                     }
                 }
             }
@@ -666,15 +831,32 @@
                 const createdDate = this.formatDate(task.created);
                 const deadlineDate = task.deadline ? this.formatDate(task.deadline) : 'No deadline';
 
+                // Build subtasks HTML
+                let subtasksHTML = '';
+                if (task.subtasks && task.subtasks.length > 0) {
+                    subtasksHTML = '<div class="subtasks">';
+                    task.subtasks.forEach(subtask => {
+                        subtasksHTML += `
+                            <div class="subtask ${subtask.completed ? 'completed' : ''}" data-subtask-id="${subtask.id}">
+                                <input type="checkbox" ${subtask.completed ? 'checked' : ''}>
+                                <span class="subtask-text" contenteditable="true">${subtask.text}</span>
+                            </div>
+                        `;
+                    });
+                    subtasksHTML += '</div>';
+                }
+
                 taskEl.innerHTML = `
                     <div class="task-header">
+                        <input type="checkbox" class="task-checkbox">
                         <div class="task-title" contenteditable="true" data-field="title">${task.title}</div>
                         <div class="task-actions">
-                            <button class="task-btn complete-btn" title="Mark Complete">✓</button>
                             <button class="task-btn delete-btn" title="Delete">×</button>
                         </div>
                     </div>
                     ${task.description ? `<div class="task-description" contenteditable="true" data-field="description">${task.description}</div>` : '<div class="task-description" contenteditable="true" data-field="description" style="color: #aaa;">Click to add description...</div>'}
+                    ${subtasksHTML}
+                    <button class="add-subtask-btn">+ Add subtask</button>
                     <div class="task-meta">
                         <span class="task-deadline" title="Deadline">📅 ${deadlineDate}</span>
                         <span title="Created">🕒 ${createdDate}</span>
@@ -692,10 +874,13 @@
                     taskEl.classList.remove('dragging');
                 });
 
-                // Complete button
-                taskEl.querySelector('.complete-btn').addEventListener('click', (e) => {
+                // Checkbox to archive
+                const checkbox = taskEl.querySelector('.task-checkbox');
+                checkbox.addEventListener('change', (e) => {
                     e.stopPropagation();
-                    this.completeTask(task.id, task.quadrant);
+                    if (e.target.checked) {
+                        this.completeTask(task.id, task.quadrant, taskEl);
+                    }
                 });
 
                 // Delete button
@@ -706,13 +891,34 @@
                     }
                 });
 
+                // Add subtask button
+                const addSubtaskBtn = taskEl.querySelector('.add-subtask-btn');
+                addSubtaskBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const subtaskText = prompt('Enter subtask:');
+                    if (subtaskText && subtaskText.trim()) {
+                        this.addSubtask(task.id, task.quadrant, subtaskText.trim());
+                    }
+                });
+
+                // Subtask checkboxes
+                const subtaskCheckboxes = taskEl.querySelectorAll('.subtask input[type="checkbox"]');
+                subtaskCheckboxes.forEach(cb => {
+                    cb.addEventListener('change', (e) => {
+                        e.stopPropagation();
+                        const subtaskEl = e.target.closest('.subtask');
+                        const subtaskId = subtaskEl.dataset.subtaskId;
+                        this.toggleSubtask(task.id, task.quadrant, subtaskId);
+                    });
+                });
+
                 // Inline editing
                 const editableFields = taskEl.querySelectorAll('[contenteditable="true"]');
                 editableFields.forEach(field => {
                     field.addEventListener('blur', (e) => {
                         const fieldName = e.target.dataset.field;
                         const newValue = e.target.textContent.trim();
-                        if (newValue && newValue !== 'Click to add description...') {
+                        if (fieldName && newValue && newValue !== 'Click to add description...') {
                             this.updateTask(task.id, task.quadrant, fieldName, newValue);
                         }
                     });
@@ -811,40 +1017,22 @@
 
             // Attach event listeners
             attachEventListeners() {
-                // Add task button
-                document.getElementById('addTaskBtn').addEventListener('click', () => {
-                    document.getElementById('taskModal').classList.add('active');
-                    document.getElementById('taskTitle').focus();
-                });
-
-                // Cancel button
-                document.getElementById('cancelBtn').addEventListener('click', () => {
-                    document.getElementById('taskModal').classList.remove('active');
-                    document.getElementById('taskForm').reset();
-                });
-
-                // Close modal on outside click
-                document.getElementById('taskModal').addEventListener('click', (e) => {
-                    if (e.target.id === 'taskModal') {
-                        document.getElementById('taskModal').classList.remove('active');
-                        document.getElementById('taskForm').reset();
-                    }
-                });
-
-                // Form submit
-                document.getElementById('taskForm').addEventListener('submit', (e) => {
-                    e.preventDefault();
-
-                    const formData = {
-                        title: document.getElementById('taskTitle').value.trim(),
-                        description: document.getElementById('taskDescription').value.trim(),
-                        deadline: document.getElementById('taskDeadline').value,
-                        quadrant: document.getElementById('taskQuadrant').value
-                    };
-
-                    this.addTask(formData);
-                    document.getElementById('taskModal').classList.remove('active');
-                    document.getElementById('taskForm').reset();
+                // Inline task inputs in each quadrant
+                const inlineInputs = document.querySelectorAll('.add-task-inline input');
+                inlineInputs.forEach(input => {
+                    input.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter' && e.target.value.trim()) {
+                            const quadrant = e.target.dataset.quadrant;
+                            const taskData = {
+                                title: e.target.value.trim(),
+                                description: '',
+                                deadline: '',
+                                quadrant: quadrant
+                            };
+                            this.addTask(taskData);
+                            e.target.value = '';
+                        }
+                    });
                 });
 
                 // Toggle view
