@@ -34,6 +34,7 @@
  */
 
 export const firebaseConfig = {
+const firebaseConfig = {
   apiKey: "AIzaSyDh1Q2rYpn-iENdqA8i5p-7NjbWAZHH2QQ",
   authDomain: "to-do-app-ra.firebaseapp.com",
   databaseURL: "https://to-do-app-ra-default-rtdb.firebaseio.com/",
