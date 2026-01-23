@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        canvas {
+            border: 1px solid #ccc;
+            margin: 20px 0;
+        }
+        button {
+            background: #6B8E23;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background: #9ACD32;
+        }
+        .instructions {
+            background: #F5E6D3;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>PWA Icon Generator</h1>
+
+    <div class="instructions">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Click "Generate 192x192 Icon" button</li>
+            <li>Right-click on the canvas and "Save image as..." to save as <strong>icon-192.png</strong></li>
+            <li>Click "Generate 512x512 Icon" button</li>
+            <li>Right-click on the canvas and "Save image as..." to save as <strong>icon-512.png</strong></li>
+            <li>Save both icons in the root directory of your app</li>
+        </ol>
+    </div>
+
+    <button onclick="generateIcon(192)">Generate 192x192 Icon</button>
+    <button onclick="generateIcon(512)">Generate 512x512 Icon</button>
+
+    <div>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <script>
+        function generateIcon(size) {
+            const canvas = document.getElementById('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Background
+            const cornerRadius = size * 0.15625; // 80/512
+            ctx.fillStyle = '#F5E6D3';
+            roundRect(ctx, 0, 0, size, size, cornerRadius, true, false);
+
+            // Grid lines
+            ctx.strokeStyle = '#6B8E23';
+            ctx.lineWidth = size * 0.0078; // 4/512
+
+            // Vertical line
+            ctx.beginPath();
+            ctx.moveTo(size / 2, size * 0.15625);
+            ctx.lineTo(size / 2, size * 0.84375);
+            ctx.stroke();
+
+            // Horizontal line
+            ctx.beginPath();
+            ctx.moveTo(size * 0.15625, size / 2);
+            ctx.lineTo(size * 0.84375, size / 2);
+            ctx.stroke();
+
+            // Checkmarks in quadrants
+            const scale = size / 512;
+
+            // Top-left quadrant - Checkmark
+            ctx.strokeStyle = '#6B8E23';
+            ctx.lineWidth = 12 * scale;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(140 * scale, 180 * scale);
+            ctx.lineTo(160 * scale, 200 * scale);
+            ctx.lineTo(200 * scale, 140 * scale);
+            ctx.stroke();
+
+            // Top-right quadrant - Checkmark (lighter green)
+            ctx.strokeStyle = '#9ACD32';
+            ctx.beginPath();
+            ctx.moveTo(300 * scale, 180 * scale);
+            ctx.lineTo(320 * scale, 200 * scale);
+            ctx.lineTo(360 * scale, 140 * scale);
+            ctx.stroke();
+
+            // Bottom-left quadrant - Circle
+            ctx.strokeStyle = '#6B8E23';
+            ctx.lineWidth = 8 * scale;
+            ctx.beginPath();
+            ctx.arc(170 * scale, 330 * scale, 40 * scale, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Bottom-right quadrant - Square
+            ctx.strokeStyle = '#9ACD32';
+            const squareX = 310 * scale;
+            const squareY = 300 * scale;
+            const squareSize = 60 * scale;
+            roundRect(ctx, squareX, squareY, squareSize, squareSize, 8 * scale, false, true);
+
+            // Border
+            ctx.strokeStyle = '#6B8E23';
+            ctx.lineWidth = 8 * scale;
+            roundRect(ctx, 0, 0, size, size, cornerRadius, false, true);
+
+            console.log(`Generated ${size}x${size} icon`);
+        }
+
+        function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        // Generate 192x192 by default
+        window.onload = () => generateIcon(192);
+    </script>
+</body>
+</html>

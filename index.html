@@ -2,8 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eisenhower Matrix - Task Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Things to do - Eisenhower Matrix</title>
+    <meta name="description" content="Eisenhower Matrix Task Manager - Organize tasks by urgency and importance">
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6B8E23">
+
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="To-Do">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <!-- Android PWA Support -->
+    <meta name="mobile-web-app-capable" content="yes">
     <style>
         * {
             margin: 0;
@@ -491,9 +505,147 @@
         .hidden {
             display: none;
         }
+
+        /* Sync Indicator */
+        .sync-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            z-index: 100;
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .sync-dot.connected {
+            background: var(--sage-green);
+        }
+
+        .sync-dot.syncing {
+            background: #FFA500;
+            animation: pulse 0.5s infinite;
+        }
+
+        .sync-dot.offline {
+            background: #999;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Install Button */
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--sage-green);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .install-prompt button {
+            background: white;
+            color: var(--sage-green);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .install-prompt .close-btn {
+            background: transparent;
+            color: white;
+            padding: 0;
+            font-size: 1.5rem;
+            margin-left: 10px;
+            box-shadow: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                bottom: -100px;
+                opacity: 0;
+            }
+            to {
+                bottom: 20px;
+                opacity: 1;
+            }
+        }
+
+        /* iOS Install Instructions */
+        .ios-install-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .ios-install-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .ios-install-content h3 {
+            color: var(--sage-green);
+            margin-bottom: 16px;
+        }
+
+        .ios-install-content ol {
+            text-align: left;
+            margin: 16px 0;
+            padding-left: 20px;
+        }
+
+        .ios-install-content li {
+            margin: 8px 0;
+        }
     </style>
 </head>
 <body>
+    <!-- Sync Indicator -->
+    <div class="sync-indicator" id="syncIndicator">
+        <div class="sync-dot offline" id="syncDot"></div>
+        <span id="syncStatus">Offline</span>
+    </div>
+
+    <!-- Install Prompt -->
+    <div class="install-prompt hidden" id="installPrompt">
+        <span>Install app for offline access</span>
+        <button id="installBtn">Install</button>
+        <button class="close-btn" id="closeInstallBtn">×</button>
+    </div>
+
     <div class="container">
         <header>
             <h1>Things to do</h1>
@@ -579,21 +731,268 @@
     </div>
 
 
-    <script>
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, set, onValue, update, push, remove } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+        import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        // Firebase Configuration
+        // Try to load user's config, fall back to template
+        let firebaseConfig = null;
+        try {
+            // This will be imported from firebase-config.js if it exists
+            const configModule = await import('./firebase-config.js').catch(() => null);
+            if (configModule) {
+                firebaseConfig = configModule.firebaseConfig;
+            }
+        } catch (e) {
+            console.log('Firebase config not found, running in offline mode');
+        }
+
+        // Firebase Manager Class
+        class FirebaseManager {
+            constructor() {
+                this.app = null;
+                this.database = null;
+                this.auth = null;
+                this.userId = null;
+                this.isOnline = false;
+                this.listeners = [];
+            }
+
+            async initialize() {
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    console.log('Firebase not configured, using offline mode');
+                    this.updateSyncStatus('offline', 'Offline Mode');
+                    return false;
+                }
+
+                try {
+                    this.app = initializeApp(firebaseConfig);
+                    this.database = getDatabase(this.app);
+                    this.auth = getAuth(this.app);
+
+                    // Get or create user ID
+                    this.userId = localStorage.getItem('firebaseUserId');
+                    if (!this.userId) {
+                        this.userId = 'user_' + Date.now().toString(36) + Math.random().toString(36).substr(2);
+                        localStorage.setItem('firebaseUserId', this.userId);
+                    }
+
+                    // Sign in anonymously
+                    await signInAnonymously(this.auth);
+
+                    this.isOnline = true;
+                    this.updateSyncStatus('connected', 'Connected');
+
+                    return true;
+                } catch (error) {
+                    console.error('Firebase initialization failed:', error);
+                    this.updateSyncStatus('offline', 'Connection Failed');
+                    return false;
+                }
+            }
+
+            updateSyncStatus(status, text) {
+                const dot = document.getElementById('syncDot');
+                const statusText = document.getElementById('syncStatus');
+                if (dot && statusText) {
+                    dot.className = `sync-dot ${status}`;
+                    statusText.textContent = text;
+                }
+            }
+
+            async syncTasks(tasks) {
+                if (!this.isOnline || !this.userId) return;
+
+                try {
+                    this.updateSyncStatus('syncing', 'Syncing...');
+                    const tasksRef = ref(this.database, `users/${this.userId}/tasks`);
+                    await set(tasksRef, tasks);
+                    this.updateSyncStatus('connected', 'Synced');
+                } catch (error) {
+                    console.error('Sync failed:', error);
+                    this.updateSyncStatus('offline', 'Sync Failed');
+                }
+            }
+
+            async syncArchive(archive) {
+                if (!this.isOnline || !this.userId) return;
+
+                try {
+                    const archiveRef = ref(this.database, `users/${this.userId}/archive`);
+                    await set(archiveRef, archive);
+                } catch (error) {
+                    console.error('Archive sync failed:', error);
+                }
+            }
+
+            listenToTasks(callback) {
+                if (!this.isOnline || !this.userId) return;
+
+                const tasksRef = ref(this.database, `users/${this.userId}/tasks`);
+                const unsubscribe = onValue(tasksRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        callback('tasks', data);
+                    }
+                });
+                this.listeners.push(unsubscribe);
+            }
+
+            listenToArchive(callback) {
+                if (!this.isOnline || !this.userId) return;
+
+                const archiveRef = ref(this.database, `users/${this.userId}/archive`);
+                const unsubscribe = onValue(archiveRef, (snapshot) => {
+                    const data = snapshot.val();
+                    if (data) {
+                        callback('archive', data);
+                    }
+                });
+                this.listeners.push(unsubscribe);
+            }
+
+            cleanup() {
+                this.listeners.forEach(unsubscribe => unsubscribe());
+                this.listeners = [];
+            }
+        }
+
         // Task Manager Application
         class TaskManager {
             constructor() {
                 this.tasks = this.loadTasks();
                 this.archive = this.loadArchive();
                 this.currentView = 'matrix';
+                this.firebase = new FirebaseManager();
+                this.syncEnabled = false;
+                this.lastSyncTime = 0;
                 this.init();
             }
 
-            init() {
+            async init() {
                 this.renderTasks();
                 this.renderArchive();
                 this.attachEventListeners();
                 this.initDashboard();
+                await this.initFirebase();
+                this.initPWA();
+            }
+
+            async initFirebase() {
+                const initialized = await this.firebase.initialize();
+                if (initialized) {
+                    this.syncEnabled = true;
+
+                    // Initial sync to Firebase
+                    await this.firebase.syncTasks(this.tasks);
+                    await this.firebase.syncArchive(this.archive);
+
+                    // Listen for remote changes
+                    this.firebase.listenToTasks((type, data) => {
+                        // Only update if data is newer (simple conflict resolution)
+                        const currentTime = Date.now();
+                        if (currentTime - this.lastSyncTime > 1000) { // Avoid sync loops
+                            this.tasks = data;
+                            localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
+                            this.renderTasks();
+                        }
+                    });
+
+                    this.firebase.listenToArchive((type, data) => {
+                        const currentTime = Date.now();
+                        if (currentTime - this.lastSyncTime > 1000) {
+                            this.archive = data;
+                            localStorage.setItem('eisenhowerArchive', JSON.stringify(this.archive));
+                            this.renderArchive();
+                        }
+                    });
+                }
+            }
+
+            initPWA() {
+                // Register service worker
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('./service-worker.js')
+                        .then(registration => {
+                            console.log('Service Worker registered:', registration);
+
+                            // Check for updates
+                            registration.addEventListener('updatefound', () => {
+                                const newWorker = registration.installing;
+                                newWorker.addEventListener('statechange', () => {
+                                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                        // New version available
+                                        if (confirm('New version available! Update now?')) {
+                                            window.location.reload();
+                                        }
+                                    }
+                                });
+                            });
+                        })
+                        .catch(error => {
+                            console.log('Service Worker registration failed:', error);
+                        });
+                }
+
+                // Install prompt
+                let deferredPrompt;
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+
+                    // Show install button
+                    const installPrompt = document.getElementById('installPrompt');
+                    installPrompt.classList.remove('hidden');
+
+                    document.getElementById('installBtn').addEventListener('click', async () => {
+                        deferredPrompt.prompt();
+                        const { outcome } = await deferredPrompt.userChoice;
+                        console.log(`Install prompt ${outcome}`);
+                        installPrompt.classList.add('hidden');
+                        deferredPrompt = null;
+                    });
+
+                    document.getElementById('closeInstallBtn').addEventListener('click', () => {
+                        installPrompt.classList.add('hidden');
+                    });
+                });
+
+                // iOS install instructions
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                const isStandalone = window.navigator.standalone === true;
+
+                if (isIOS && !isStandalone) {
+                    // Show iOS install instructions after 5 seconds
+                    setTimeout(() => {
+                        const showInstructions = localStorage.getItem('iosInstructionsShown');
+                        if (!showInstructions) {
+                            this.showIOSInstructions();
+                            localStorage.setItem('iosInstructionsShown', 'true');
+                        }
+                    }, 5000);
+                }
+            }
+
+            showIOSInstructions() {
+                const modal = document.createElement('div');
+                modal.className = 'ios-install-modal';
+                modal.innerHTML = `
+                    <div class="ios-install-content">
+                        <h3>Install App</h3>
+                        <p>To install this app on your iPhone/iPad:</p>
+                        <ol>
+                            <li>Tap the Share button <span style="font-size: 1.2em;">⬆️</span></li>
+                            <li>Scroll down and tap "Add to Home Screen"</li>
+                            <li>Tap "Add" to confirm</li>
+                        </ol>
+                        <button class="secondary" onclick="this.closest('.ios-install-modal').remove()">Got it</button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
             }
 
             initDashboard() {
@@ -662,14 +1061,22 @@
                 return archive ? JSON.parse(archive) : [];
             }
 
-            // Save tasks to localStorage
+            // Save tasks to localStorage and Firebase
             saveTasks() {
                 localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
+                if (this.syncEnabled) {
+                    this.lastSyncTime = Date.now();
+                    this.firebase.syncTasks(this.tasks);
+                }
             }
 
-            // Save archive to localStorage
+            // Save archive to localStorage and Firebase
             saveArchive() {
                 localStorage.setItem('eisenhowerArchive', JSON.stringify(this.archive));
+                if (this.syncEnabled) {
+                    this.lastSyncTime = Date.now();
+                    this.firebase.syncArchive(this.archive);
+                }
             }
 
             // Generate unique ID

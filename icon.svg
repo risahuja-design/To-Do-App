@@ -1,0 +1,24 @@
+<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" fill="#F5E6D3" rx="80"/>
+
+  <!-- Grid lines -->
+  <line x1="256" y1="80" x2="256" y2="432" stroke="#6B8E23" stroke-width="4"/>
+  <line x1="80" y1="256" x2="432" y2="256" stroke="#6B8E23" stroke-width="4"/>
+
+  <!-- Checkmarks in quadrants -->
+  <!-- Top-left quadrant - Urgent & Important -->
+  <path d="M 140 180 L 160 200 L 200 140" fill="none" stroke="#6B8E23" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Top-right quadrant - Not Urgent & Important -->
+  <path d="M 300 180 L 320 200 L 360 140" fill="none" stroke="#9ACD32" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom-left quadrant - Urgent & Not Important -->
+  <circle cx="170" cy="330" r="40" fill="none" stroke="#6B8E23" stroke-width="8"/>
+
+  <!-- Bottom-right quadrant - Not Urgent & Not Important -->
+  <rect x="310" y="300" width="60" height="60" fill="none" stroke="#9ACD32" stroke-width="8" rx="8"/>
+
+  <!-- Border -->
+  <rect width="512" height="512" fill="none" stroke="#6B8E23" stroke-width="8" rx="80"/>
+</svg>

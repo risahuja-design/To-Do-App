@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "users": {
+      "$userId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "tasks": {
+          ".validate": "newData.hasChildren()"
+        },
+        "archive": {
+          ".validate": "newData.hasChildren()"
+        }
+      }
+    }
+  }
+}
