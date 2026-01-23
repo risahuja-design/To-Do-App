@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eisenhower Matrix - Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sage-green: #8B9D83;
+            --sage-green-light: #A8B89D;
+            --warm-beige: #F5E6D3;
+            --warm-beige-dark: #E8DCC4;
+            --text-dark: #4A4A4A;
+            --text-light: #6B6B6B;
+            --border-color: #D4C4B0;
+            --shadow: rgba(139, 157, 131, 0.15);
+            --hover: rgba(139, 157, 131, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, var(--warm-beige) 0%, var(--warm-beige-dark) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--sage-green);
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--sage-green);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        button:hover {
+            background: var(--sage-green-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: var(--warm-beige-dark);
+            color: var(--text-dark);
+        }
+
+        button.secondary:hover {
+            background: var(--border-color);
+        }
+
+        .matrix {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .quadrant {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px var(--shadow);
+            min-height: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .quadrant:hover {
+            box-shadow: 0 6px 30px var(--shadow);
+        }
+
+        .quadrant.drag-over {
+            background: var(--hover);
+            border: 2px dashed var(--sage-green);
+        }
+
+        .quadrant-header {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .quadrant-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--sage-green);
+            margin-bottom: 5px;
+        }
+
+        .quadrant-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 300;
+        }
+
+        .task {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+            border-left: 4px solid var(--sage-green-light);
+        }
+
+        .task:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .task.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1.05rem;
+            flex: 1;
+            cursor: text;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .task-title:hover {
+            background: var(--hover);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            box-shadow: none;
+        }
+
+        .task-btn:hover {
+            background: var(--hover);
+            transform: none;
+        }
+
+        .task-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            cursor: text;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .task-description:hover {
+            background: var(--hover);
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .task-deadline {
+            cursor: text;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .task-deadline:hover {
+            background: var(--hover);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            color: var(--sage-green);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+            background: var(--warm-beige);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--sage-green);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .archive {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .archive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .archive-title {
+            font-size: 1.5rem;
+            color: var(--sage-green);
+            font-weight: 600;
+        }
+
+        .archive-task {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--sage-green-light);
+            opacity: 0.9;
+        }
+
+        .completed-badge {
+            display: inline-block;
+            background: var(--sage-green-light);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            opacity: 0.3;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .matrix {
+                grid-template-columns: 1fr;
+            }
+
+            .quadrant {
+                min-height: 300px;
+            }
+
+            .controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+        }
+
+        /* Content Editable Styles */
+        [contenteditable="true"] {
+            outline: 2px solid var(--sage-green);
+            background: white !important;
+        }
+
+        input[type="datetime-local"] {
+            cursor: pointer;
+        }
+
+        .view-toggle {
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Eisenhower Matrix</h1>
+            <p class="subtitle">Organize tasks by urgency and importance</p>
+        </header>
+
+        <div class="controls">
+            <button id="addTaskBtn">+ Add New Task</button>
+            <button id="toggleViewBtn" class="secondary">View Archive</button>
+        </div>
+
+        <div id="matrixView">
+            <div class="matrix">
+                <div class="quadrant" data-quadrant="urgent-important">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Do First</div>
+                        <div class="quadrant-subtitle">Urgent & Important</div>
+                    </div>
+                    <div class="task-list" id="urgent-important"></div>
+                </div>
+
+                <div class="quadrant" data-quadrant="not-urgent-important">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Schedule</div>
+                        <div class="quadrant-subtitle">Not Urgent & Important</div>
+                    </div>
+                    <div class="task-list" id="not-urgent-important"></div>
+                </div>
+
+                <div class="quadrant" data-quadrant="urgent-not-important">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Delegate</div>
+                        <div class="quadrant-subtitle">Urgent & Not Important</div>
+                    </div>
+                    <div class="task-list" id="urgent-not-important"></div>
+                </div>
+
+                <div class="quadrant" data-quadrant="not-urgent-not-important">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Eliminate</div>
+                        <div class="quadrant-subtitle">Not Urgent & Not Important</div>
+                    </div>
+                    <div class="task-list" id="not-urgent-not-important"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="archiveView" class="hidden">
+            <div class="archive">
+                <div class="archive-header">
+                    <div class="archive-title">Completed Tasks</div>
+                    <button id="clearArchiveBtn" class="secondary">Clear Archive</button>
+                </div>
+                <div id="archiveList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add New Task</div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title *</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescription">Description</label>
+                    <textarea id="taskDescription"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDeadline">Deadline / Reminder</label>
+                    <input type="datetime-local" id="taskDeadline">
+                </div>
+
+                <div class="form-group">
+                    <label for="taskQuadrant">Quadrant *</label>
+                    <select id="taskQuadrant" required>
+                        <option value="urgent-important">Urgent & Important (Do First)</option>
+                        <option value="not-urgent-important">Not Urgent & Important (Schedule)</option>
+                        <option value="urgent-not-important">Urgent & Not Important (Delegate)</option>
+                        <option value="not-urgent-not-important">Not Urgent & Not Important (Eliminate)</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="cancelBtn" class="secondary">Cancel</button>
+                    <button type="submit">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Task Manager Application
+        class TaskManager {
+            constructor() {
+                this.tasks = this.loadTasks();
+                this.archive = this.loadArchive();
+                this.currentView = 'matrix';
+                this.init();
+            }
+
+            init() {
+                this.renderTasks();
+                this.renderArchive();
+                this.attachEventListeners();
+            }
+
+            // Load tasks from localStorage
+            loadTasks() {
+                const tasks = localStorage.getItem('eisenhowerTasks');
+                return tasks ? JSON.parse(tasks) : {};
+            }
+
+            // Load archive from localStorage
+            loadArchive() {
+                const archive = localStorage.getItem('eisenhowerArchive');
+                return archive ? JSON.parse(archive) : [];
+            }
+
+            // Save tasks to localStorage
+            saveTasks() {
+                localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
+            }
+
+            // Save archive to localStorage
+            saveArchive() {
+                localStorage.setItem('eisenhowerArchive', JSON.stringify(this.archive));
+            }
+
+            // Generate unique ID
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            // Add new task
+            addTask(taskData) {
+                const task = {
+                    id: this.generateId(),
+                    title: taskData.title,
+                    description: taskData.description,
+                    deadline: taskData.deadline,
+                    quadrant: taskData.quadrant,
+                    created: new Date().toISOString()
+                };
+
+                if (!this.tasks[task.quadrant]) {
+                    this.tasks[task.quadrant] = [];
+                }
+
+                this.tasks[task.quadrant].push(task);
+                this.saveTasks();
+                this.renderTasks();
+            }
+
+            // Delete task
+            deleteTask(taskId, quadrant) {
+                if (this.tasks[quadrant]) {
+                    this.tasks[quadrant] = this.tasks[quadrant].filter(t => t.id !== taskId);
+                    this.saveTasks();
+                    this.renderTasks();
+                }
+            }
+
+            // Complete task (move to archive)
+            completeTask(taskId, quadrant) {
+                if (this.tasks[quadrant]) {
+                    const taskIndex = this.tasks[quadrant].findIndex(t => t.id === taskId);
+                    if (taskIndex !== -1) {
+                        const task = this.tasks[quadrant][taskIndex];
+                        task.completed = new Date().toISOString();
+                        this.archive.unshift(task);
+                        this.tasks[quadrant].splice(taskIndex, 1);
+                        this.saveTasks();
+                        this.saveArchive();
+                        this.renderTasks();
+                        this.renderArchive();
+                    }
+                }
+            }
+
+            // Move task between quadrants
+            moveTask(taskId, fromQuadrant, toQuadrant) {
+                if (fromQuadrant === toQuadrant) return;
+
+                const taskIndex = this.tasks[fromQuadrant]?.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    const task = this.tasks[fromQuadrant][taskIndex];
+                    task.quadrant = toQuadrant;
+
+                    if (!this.tasks[toQuadrant]) {
+                        this.tasks[toQuadrant] = [];
+                    }
+
+                    this.tasks[toQuadrant].push(task);
+                    this.tasks[fromQuadrant].splice(taskIndex, 1);
+                    this.saveTasks();
+                    this.renderTasks();
+                }
+            }
+
+            // Update task field
+            updateTask(taskId, quadrant, field, value) {
+                if (this.tasks[quadrant]) {
+                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+                    if (task) {
+                        task[field] = value;
+                        this.saveTasks();
+                    }
+                }
+            }
+
+            // Clear archive
+            clearArchive() {
+                if (confirm('Are you sure you want to clear all archived tasks?')) {
+                    this.archive = [];
+                    this.saveArchive();
+                    this.renderArchive();
+                }
+            }
+
+            // Format date
+            formatDate(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            // Create task element
+            createTaskElement(task) {
+                const taskEl = document.createElement('div');
+                taskEl.className = 'task';
+                taskEl.draggable = true;
+                taskEl.dataset.taskId = task.id;
+                taskEl.dataset.quadrant = task.quadrant;
+
+                const createdDate = this.formatDate(task.created);
+                const deadlineDate = task.deadline ? this.formatDate(task.deadline) : 'No deadline';
+
+                taskEl.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title" contenteditable="true" data-field="title">${task.title}</div>
+                        <div class="task-actions">
+                            <button class="task-btn complete-btn" title="Mark Complete">✓</button>
+                            <button class="task-btn delete-btn" title="Delete">×</button>
+                        </div>
+                    </div>
+                    ${task.description ? `<div class="task-description" contenteditable="true" data-field="description">${task.description}</div>` : '<div class="task-description" contenteditable="true" data-field="description" style="color: #aaa;">Click to add description...</div>'}
+                    <div class="task-meta">
+                        <span class="task-deadline" title="Deadline">📅 ${deadlineDate}</span>
+                        <span title="Created">🕒 ${createdDate}</span>
+                    </div>
+                `;
+
+                // Drag events
+                taskEl.addEventListener('dragstart', (e) => {
+                    taskEl.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/html', taskEl.innerHTML);
+                });
+
+                taskEl.addEventListener('dragend', (e) => {
+                    taskEl.classList.remove('dragging');
+                });
+
+                // Complete button
+                taskEl.querySelector('.complete-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.completeTask(task.id, task.quadrant);
+                });
+
+                // Delete button
+                taskEl.querySelector('.delete-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to delete this task?')) {
+                        this.deleteTask(task.id, task.quadrant);
+                    }
+                });
+
+                // Inline editing
+                const editableFields = taskEl.querySelectorAll('[contenteditable="true"]');
+                editableFields.forEach(field => {
+                    field.addEventListener('blur', (e) => {
+                        const fieldName = e.target.dataset.field;
+                        const newValue = e.target.textContent.trim();
+                        if (newValue && newValue !== 'Click to add description...') {
+                            this.updateTask(task.id, task.quadrant, fieldName, newValue);
+                        }
+                    });
+
+                    field.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            e.target.blur();
+                        }
+                    });
+
+                    // Prevent drag while editing
+                    field.addEventListener('mousedown', (e) => {
+                        taskEl.draggable = false;
+                    });
+
+                    field.addEventListener('mouseup', (e) => {
+                        setTimeout(() => {
+                            taskEl.draggable = true;
+                        }, 100);
+                    });
+                });
+
+                return taskEl;
+            }
+
+            // Render tasks
+            renderTasks() {
+                const quadrants = ['urgent-important', 'not-urgent-important', 'urgent-not-important', 'not-urgent-not-important'];
+
+                quadrants.forEach(quadrant => {
+                    const container = document.getElementById(quadrant);
+                    container.innerHTML = '';
+
+                    const tasks = this.tasks[quadrant] || [];
+
+                    if (tasks.length === 0) {
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div>No tasks yet</div>';
+                    } else {
+                        tasks.forEach(task => {
+                            container.appendChild(this.createTaskElement(task));
+                        });
+                    }
+                });
+            }
+
+            // Render archive
+            renderArchive() {
+                const archiveList = document.getElementById('archiveList');
+                archiveList.innerHTML = '';
+
+                if (this.archive.length === 0) {
+                    archiveList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div>No completed tasks yet</div>';
+                } else {
+                    this.archive.forEach(task => {
+                        const taskEl = document.createElement('div');
+                        taskEl.className = 'archive-task';
+
+                        const completedDate = this.formatDate(task.completed);
+                        const createdDate = this.formatDate(task.created);
+
+                        taskEl.innerHTML = `
+                            <div class="task-header">
+                                <div class="task-title">${task.title}</div>
+                            </div>
+                            ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
+                            <div class="task-meta">
+                                <span>Created: ${createdDate}</span>
+                            </div>
+                            <span class="completed-badge">Completed: ${completedDate}</span>
+                        `;
+
+                        archiveList.appendChild(taskEl);
+                    });
+                }
+            }
+
+            // Toggle view
+            toggleView() {
+                const matrixView = document.getElementById('matrixView');
+                const archiveView = document.getElementById('archiveView');
+                const toggleBtn = document.getElementById('toggleViewBtn');
+
+                if (this.currentView === 'matrix') {
+                    matrixView.classList.add('hidden');
+                    archiveView.classList.remove('hidden');
+                    toggleBtn.textContent = 'View Matrix';
+                    this.currentView = 'archive';
+                } else {
+                    matrixView.classList.remove('hidden');
+                    archiveView.classList.add('hidden');
+                    toggleBtn.textContent = 'View Archive';
+                    this.currentView = 'matrix';
+                }
+            }
+
+            // Attach event listeners
+            attachEventListeners() {
+                // Add task button
+                document.getElementById('addTaskBtn').addEventListener('click', () => {
+                    document.getElementById('taskModal').classList.add('active');
+                    document.getElementById('taskTitle').focus();
+                });
+
+                // Cancel button
+                document.getElementById('cancelBtn').addEventListener('click', () => {
+                    document.getElementById('taskModal').classList.remove('active');
+                    document.getElementById('taskForm').reset();
+                });
+
+                // Close modal on outside click
+                document.getElementById('taskModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'taskModal') {
+                        document.getElementById('taskModal').classList.remove('active');
+                        document.getElementById('taskForm').reset();
+                    }
+                });
+
+                // Form submit
+                document.getElementById('taskForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+
+                    const formData = {
+                        title: document.getElementById('taskTitle').value.trim(),
+                        description: document.getElementById('taskDescription').value.trim(),
+                        deadline: document.getElementById('taskDeadline').value,
+                        quadrant: document.getElementById('taskQuadrant').value
+                    };
+
+                    this.addTask(formData);
+                    document.getElementById('taskModal').classList.remove('active');
+                    document.getElementById('taskForm').reset();
+                });
+
+                // Toggle view
+                document.getElementById('toggleViewBtn').addEventListener('click', () => {
+                    this.toggleView();
+                });
+
+                // Clear archive
+                document.getElementById('clearArchiveBtn').addEventListener('click', () => {
+                    this.clearArchive();
+                });
+
+                // Drag and drop
+                const quadrants = document.querySelectorAll('.quadrant');
+                quadrants.forEach(quadrant => {
+                    quadrant.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        quadrant.classList.add('drag-over');
+                    });
+
+                    quadrant.addEventListener('dragleave', (e) => {
+                        quadrant.classList.remove('drag-over');
+                    });
+
+                    quadrant.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        quadrant.classList.remove('drag-over');
+
+                        const draggingTask = document.querySelector('.dragging');
+                        if (draggingTask) {
+                            const taskId = draggingTask.dataset.taskId;
+                            const fromQuadrant = draggingTask.dataset.quadrant;
+                            const toQuadrant = quadrant.dataset.quadrant;
+
+                            this.moveTask(taskId, fromQuadrant, toQuadrant);
+                        }
+                    });
+                });
+            }
+        }
+
+        // Initialize the app
+        const app = new TaskManager();
+    </script>
+</body>
+</html>
