@@ -34,14 +34,13 @@
  */
 
 export const firebaseConfig = {
-const firebaseConfig = {
   apiKey: "AIzaSyDh1Q2rYpn-iENdqA8i5p-7NjbWAZHH2QQ",
   authDomain: "to-do-app-ra.firebaseapp.com",
-  databaseURL: "https://to-do-app-ra-default-rtdb.firebaseio.com/",
+  databaseURL: "https://to-do-app-ra-default-rtdb.firebaseio.com",
   projectId: "to-do-app-ra",
   storageBucket: "to-do-app-ra.firebasestorage.app",
   messagingSenderId: "746059632650",
-  appId: "1:746059632650:web:13a42cb5407580e16b0ff3",
+  appId: "1:746059632650:web:13a42cb5407580e16b0ff3"
 };
 
 // Example of what a real config looks like:
