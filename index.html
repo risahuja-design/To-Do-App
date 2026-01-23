@@ -8,7 +8,7 @@
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#6B8E23">
+    <meta name="theme-color" content="#4169E1">
 
     <!-- iOS PWA Support -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,20 +26,20 @@
         }
 
         :root {
-            --sage-green: #6B8E23;
-            --sage-green-light: #9ACD32;
-            --warm-beige: #F5E6D3;
-            --warm-beige-dark: #E8DCC4;
+            --royal-blue: #4169E1;
+            --royal-blue-light: #6A8FFF;
+            --olive-green: #6B8E23;
+            --olive-green-dark: #556E1B;
             --text-dark: #4A4A4A;
             --text-light: #6B6B6B;
-            --border-color: #D4C4B0;
-            --shadow: rgba(107, 142, 35, 0.15);
-            --hover: rgba(107, 142, 35, 0.1);
+            --border-color: #556E1B;
+            --shadow: rgba(65, 105, 225, 0.15);
+            --hover: rgba(65, 105, 225, 0.1);
         }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-            background: linear-gradient(135deg, var(--warm-beige) 0%, var(--warm-beige-dark) 100%);
+            background: linear-gradient(135deg, var(--olive-green) 0%, var(--olive-green-dark) 100%);
             color: var(--text-dark);
             min-height: 100vh;
             padding: 20px;
@@ -58,14 +58,15 @@
 
         h1 {
             font-size: 2.5rem;
-            color: var(--sage-green);
+            color: white;
             font-weight: 800;
             letter-spacing: -0.5px;
             margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
         }
 
         .subtitle {
-            color: var(--text-light);
+            color: rgba(255, 255, 255, 0.9);
             font-size: 1rem;
             font-weight: 300;
         }
@@ -97,7 +98,7 @@
 
         .dashboard-value {
             font-size: 1.3rem;
-            color: var(--sage-green);
+            color: var(--royal-blue);
             font-weight: 600;
         }
 
@@ -115,7 +116,7 @@
         }
 
         button {
-            background: var(--sage-green);
+            background: var(--royal-blue);
             color: white;
             border: none;
             padding: 12px 24px;
@@ -128,7 +129,7 @@
         }
 
         button:hover {
-            background: var(--sage-green-light);
+            background: var(--royal-blue-light);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px var(--shadow);
         }
@@ -138,12 +139,12 @@
         }
 
         button.secondary {
-            background: var(--warm-beige-dark);
-            color: var(--text-dark);
+            background: white;
+            color: var(--royal-blue);
         }
 
         button.secondary:hover {
-            background: var(--border-color);
+            background: #f0f0f0;
         }
 
         .matrix {
@@ -168,7 +169,7 @@
 
         .quadrant.drag-over {
             background: var(--hover);
-            border: 2px dashed var(--sage-green);
+            border: 2px dashed var(--royal-blue);
         }
 
         .quadrant-header {
@@ -180,14 +181,7 @@
         .quadrant-title {
             font-size: 1.2rem;
             font-weight: 600;
-            color: var(--sage-green);
-            margin-bottom: 5px;
-        }
-
-        .quadrant-subtitle {
-            font-size: 0.85rem;
-            color: var(--text-light);
-            font-weight: 300;
+            color: var(--royal-blue);
         }
 
         .task {
@@ -198,7 +192,7 @@
             cursor: grab;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             transition: all 0.2s ease;
-            border-left: 4px solid var(--sage-green-light);
+            border-left: 4px solid var(--royal-blue-light);
         }
 
         .task:hover {
@@ -292,7 +286,7 @@
             height: 20px;
             cursor: pointer;
             margin-right: 10px;
-            accent-color: var(--sage-green);
+            accent-color: var(--royal-blue);
         }
 
         .task.completing {
@@ -304,10 +298,21 @@
             animation: slideToArchive 0.5s ease-out forwards;
         }
 
+        .task.deleting, .archive-task.deleting {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+
         @keyframes slideToArchive {
             to {
                 opacity: 0;
                 transform: translateX(-100%);
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.8);
             }
         }
 
@@ -328,7 +333,7 @@
 
         .subtask input[type="checkbox"] {
             margin-right: 8px;
-            accent-color: var(--sage-green);
+            accent-color: var(--royal-blue);
         }
 
         .subtask.completed {
@@ -350,7 +355,7 @@
         .add-subtask-btn {
             background: none;
             border: none;
-            color: var(--sage-green);
+            color: var(--royal-blue);
             cursor: pointer;
             font-size: 0.85rem;
             padding: 5px 10px;
@@ -371,15 +376,15 @@
         .add-task-inline {
             margin-top: 15px;
             padding: 12px;
-            background: rgba(107, 142, 35, 0.05);
+            background: rgba(65, 105, 225, 0.05);
             border-radius: 8px;
             border: 2px dashed var(--border-color);
             transition: all 0.3s;
         }
 
         .add-task-inline:hover {
-            border-color: var(--sage-green);
-            background: rgba(107, 142, 35, 0.1);
+            border-color: var(--royal-blue);
+            background: rgba(65, 105, 225, 0.1);
         }
 
         .add-task-inline input {
@@ -417,7 +422,7 @@
 
         .archive-title {
             font-size: 1.5rem;
-            color: var(--sage-green);
+            color: var(--royal-blue);
             font-weight: 600;
         }
 
@@ -427,13 +432,13 @@
             padding: 15px;
             margin-bottom: 12px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-            border-left: 4px solid var(--sage-green-light);
+            border-left: 4px solid var(--royal-blue-light);
             opacity: 0.9;
         }
 
         .completed-badge {
             display: inline-block;
-            background: var(--sage-green-light);
+            background: var(--royal-blue-light);
             color: white;
             padding: 4px 12px;
             border-radius: 20px;
@@ -490,7 +495,7 @@
 
         /* Content Editable Styles */
         [contenteditable="true"] {
-            outline: 2px solid var(--sage-green);
+            outline: 2px solid var(--royal-blue);
             background: white !important;
         }
 
@@ -530,7 +535,7 @@
         }
 
         .sync-dot.connected {
-            background: var(--sage-green);
+            background: var(--royal-blue);
         }
 
         .sync-dot.syncing {
@@ -554,7 +559,7 @@
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--sage-green);
+            background: var(--royal-blue);
             color: white;
             padding: 12px 24px;
             border-radius: 8px;
@@ -568,7 +573,7 @@
 
         .install-prompt button {
             background: white;
-            color: var(--sage-green);
+            color: var(--royal-blue);
             padding: 8px 16px;
             font-size: 0.9rem;
         }
@@ -617,7 +622,7 @@
         }
 
         .ios-install-content h3 {
-            color: var(--sage-green);
+            color: var(--royal-blue);
             margin-bottom: 16px;
         }
 
@@ -675,8 +680,7 @@
             <div class="matrix">
                 <div class="quadrant" data-quadrant="urgent-important">
                     <div class="quadrant-header">
-                        <div class="quadrant-title">Do First</div>
-                        <div class="quadrant-subtitle">Urgent & Important</div>
+                        <div class="quadrant-title">Urgent & Important</div>
                     </div>
                     <div class="task-list" id="urgent-important"></div>
                     <div class="add-task-inline">
@@ -686,8 +690,7 @@
 
                 <div class="quadrant" data-quadrant="not-urgent-important">
                     <div class="quadrant-header">
-                        <div class="quadrant-title">Schedule</div>
-                        <div class="quadrant-subtitle">Not Urgent & Important</div>
+                        <div class="quadrant-title">Not Urgent, but Important</div>
                     </div>
                     <div class="task-list" id="not-urgent-important"></div>
                     <div class="add-task-inline">
@@ -697,8 +700,7 @@
 
                 <div class="quadrant" data-quadrant="urgent-not-important">
                     <div class="quadrant-header">
-                        <div class="quadrant-title">Delegate</div>
-                        <div class="quadrant-subtitle">Urgent & Not Important</div>
+                        <div class="quadrant-title">Urgent, but Not Important</div>
                     </div>
                     <div class="task-list" id="urgent-not-important"></div>
                     <div class="add-task-inline">
@@ -708,8 +710,7 @@
 
                 <div class="quadrant" data-quadrant="not-urgent-not-important">
                     <div class="quadrant-header">
-                        <div class="quadrant-title">Eliminate</div>
-                        <div class="quadrant-subtitle">Not Urgent & Not Important</div>
+                        <div class="quadrant-title">Not Urgent & Not Important</div>
                     </div>
                     <div class="task-list" id="not-urgent-not-important"></div>
                     <div class="add-task-inline">
@@ -723,7 +724,7 @@
             <div class="archive">
                 <div class="archive-header">
                     <div class="archive-title">Completed Tasks</div>
-                    <button id="clearArchiveBtn" class="secondary">Clear Archive</button>
+                    <button id="clearArchiveBtn" class="secondary">Delete All Completed</button>
                 </div>
                 <div id="archiveList"></div>
             </div>
@@ -1138,11 +1139,16 @@
             }
 
             // Delete task
-            deleteTask(taskId, quadrant) {
+            deleteTask(taskId, quadrant, taskElement) {
                 if (this.tasks[quadrant]) {
-                    this.tasks[quadrant] = this.tasks[quadrant].filter(t => t.id !== taskId);
-                    this.saveTasks();
-                    this.renderTasks();
+                    // Add fade-out animation
+                    taskElement.classList.add('deleting');
+
+                    setTimeout(() => {
+                        this.tasks[quadrant] = this.tasks[quadrant].filter(t => t.id !== taskId);
+                        this.saveTasks();
+                        this.renderTasks();
+                    }, 300);
                 }
             }
 
@@ -1205,14 +1211,6 @@
                 }
             }
 
-            // Clear archive
-            clearArchive() {
-                if (confirm('Are you sure you want to clear all archived tasks?')) {
-                    this.archive = [];
-                    this.saveArchive();
-                    this.renderArchive();
-                }
-            }
 
             // Format date
             formatDate(dateString) {
@@ -1294,7 +1292,7 @@
                 taskEl.querySelector('.delete-btn').addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (confirm('Are you sure you want to delete this task?')) {
-                        this.deleteTask(task.id, task.quadrant);
+                        this.deleteTask(task.id, task.quadrant, taskEl);
                     }
                 });
 
@@ -1372,6 +1370,29 @@
                 });
             }
 
+            // Delete archived task
+            deleteArchivedTask(taskId, taskElement) {
+                if (confirm('Delete this task permanently?')) {
+                    // Add fade-out animation
+                    taskElement.classList.add('deleting');
+
+                    setTimeout(() => {
+                        this.archive = this.archive.filter(t => t.id !== taskId);
+                        this.saveArchive();
+                        this.renderArchive();
+                    }, 300);
+                }
+            }
+
+            // Delete all completed tasks
+            deleteAllCompleted() {
+                if (confirm('Delete all completed tasks? This cannot be undone.')) {
+                    this.archive = [];
+                    this.saveArchive();
+                    this.renderArchive();
+                }
+            }
+
             // Render archive
             renderArchive() {
                 const archiveList = document.getElementById('archiveList');
@@ -1390,6 +1411,9 @@
                         taskEl.innerHTML = `
                             <div class="task-header">
                                 <div class="task-title">${task.title}</div>
+                                <div class="task-actions">
+                                    <button class="task-btn delete-archived-btn" data-task-id="${task.id}" title="Delete">×</button>
+                                </div>
                             </div>
                             ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
                             <div class="task-meta">
@@ -1397,6 +1421,12 @@
                             </div>
                             <span class="completed-badge">Completed: ${completedDate}</span>
                         `;
+
+                        // Add delete button event listener
+                        const deleteBtn = taskEl.querySelector('.delete-archived-btn');
+                        deleteBtn.addEventListener('click', () => {
+                            this.deleteArchivedTask(task.id, taskEl);
+                        });
 
                         archiveList.appendChild(taskEl);
                     });
@@ -1447,9 +1477,9 @@
                     this.toggleView();
                 });
 
-                // Clear archive
+                // Delete all completed
                 document.getElementById('clearArchiveBtn').addEventListener('click', () => {
-                    this.clearArchive();
+                    this.deleteAllCompleted();
                 });
 
                 // Drag and drop
