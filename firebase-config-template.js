@@ -42,7 +42,6 @@ const firebaseConfig = {
   storageBucket: "to-do-app-ra.firebasestorage.app",
   messagingSenderId: "746059632650",
   appId: "1:746059632650:web:13a42cb5407580e16b0ff3",
-  measurementId: "G-HNQRPXY25F"
 };
 
 // Example of what a real config looks like:
