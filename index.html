@@ -258,6 +258,23 @@
             transform: none;
         }
 
+        .task-btn.edit-btn {
+            color: var(--sage-green);
+            font-size: 1rem;
+        }
+
+        .task-btn.edit-btn:hover {
+            color: var(--vibrant-olive);
+        }
+
+        .task-btn.delete-btn {
+            color: var(--text-light);
+        }
+
+        .task-btn.delete-btn:hover {
+            color: #d9534f;
+        }
+
         .task-description {
             color: var(--text-light);
             font-size: 0.9rem;
@@ -1137,6 +1154,197 @@
 
             .settings-content {
                 padding: 24px;
+            }
+        }
+
+        /* Calendar Date Picker Modal */
+        .calendar-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .calendar-content {
+            background: var(--warm-beige);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .calendar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--vibrant-olive);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav-btn {
+            background: white;
+            border: 2px solid var(--light-sage);
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--cream-beige);
+            border-color: var(--vibrant-olive);
+            transform: none;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--sage-green);
+            padding: 8px 0;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+            border: 2px solid transparent;
+            color: var(--text-dark);
+        }
+
+        .calendar-day:hover {
+            background: var(--cream-beige);
+            border-color: var(--light-sage);
+        }
+
+        .calendar-day.other-month {
+            color: var(--text-light);
+            opacity: 0.5;
+        }
+
+        .calendar-day.today {
+            border-color: var(--yellow-green);
+            font-weight: 600;
+        }
+
+        .calendar-day.selected {
+            background: var(--vibrant-olive);
+            color: white;
+            border-color: var(--vibrant-olive);
+        }
+
+        .calendar-day.selected:hover {
+            background: var(--yellow-green);
+            border-color: var(--yellow-green);
+        }
+
+        .calendar-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .calendar-actions button {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+        }
+
+        .calendar-actions .calendar-clear {
+            background: white;
+            color: var(--text-dark);
+            border: 2px solid var(--light-sage);
+        }
+
+        .calendar-actions .calendar-clear:hover {
+            background: var(--cream-beige);
+            border-color: var(--sage-green);
+            transform: none;
+        }
+
+        .calendar-actions .calendar-save {
+            background: var(--vibrant-olive);
+            color: white;
+        }
+
+        .calendar-actions .calendar-save:hover {
+            background: var(--yellow-green);
+        }
+
+        /* Clickable deadline in task */
+        .task-deadline.clickable {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-deadline.clickable:hover {
+            background: var(--hover);
+            color: var(--vibrant-olive);
+        }
+
+        /* Hide empty description */
+        .task-description.hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-content {
+                padding: 16px;
+                max-width: 100%;
+            }
+
+            .calendar-day {
+                font-size: 0.85rem;
+            }
+
+            .calendar-actions {
+                flex-direction: column;
             }
         }
     </style>
@@ -2145,6 +2353,169 @@
                 });
             }
 
+            // Show calendar date picker modal
+            showCalendarPicker(taskId, section, quadrant, currentDeadline) {
+                return new Promise((resolve) => {
+                    const modal = document.createElement('div');
+                    modal.className = 'calendar-modal';
+
+                    // Parse current date or use today
+                    let selectedDate = currentDeadline ? new Date(currentDeadline) : null;
+                    let viewDate = selectedDate ? new Date(selectedDate) : new Date();
+
+                    const renderCalendar = () => {
+                        const year = viewDate.getFullYear();
+                        const month = viewDate.getMonth();
+                        const monthName = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+                        // Get first day of month and total days
+                        const firstDay = new Date(year, month, 1).getDay();
+                        const daysInMonth = new Date(year, month + 1, 0).getDate();
+                        const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+
+                        let daysHtml = '';
+
+                        // Previous month days
+                        for (let i = firstDay - 1; i >= 0; i--) {
+                            const day = daysInPrevMonth - i;
+                            daysHtml += `<div class="calendar-day other-month" data-date="${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}">${day}</div>`;
+                        }
+
+                        // Current month days
+                        for (let day = 1; day <= daysInMonth; day++) {
+                            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                            const date = new Date(year, month, day);
+                            date.setHours(0, 0, 0, 0);
+
+                            let classes = 'calendar-day';
+                            if (date.getTime() === today.getTime()) {
+                                classes += ' today';
+                            }
+                            if (selectedDate) {
+                                const selDate = new Date(selectedDate);
+                                selDate.setHours(0, 0, 0, 0);
+                                if (date.getTime() === selDate.getTime()) {
+                                    classes += ' selected';
+                                }
+                            }
+                            daysHtml += `<div class="${classes}" data-date="${dateStr}">${day}</div>`;
+                        }
+
+                        // Next month days to fill remaining cells
+                        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+                        const remainingCells = totalCells - (firstDay + daysInMonth);
+                        for (let day = 1; day <= remainingCells; day++) {
+                            daysHtml += `<div class="calendar-day other-month" data-date="${year}-${String(month + 2).padStart(2, '0')}-${String(day).padStart(2, '0')}">${day}</div>`;
+                        }
+
+                        modal.innerHTML = `
+                            <div class="calendar-content">
+                                <div class="calendar-header">
+                                    <div class="calendar-title">${monthName}</div>
+                                    <div class="calendar-nav">
+                                        <button class="calendar-nav-btn" id="calendarPrev">‹</button>
+                                        <button class="calendar-nav-btn" id="calendarNext">›</button>
+                                    </div>
+                                </div>
+                                <div class="calendar-weekdays">
+                                    <div class="calendar-weekday">Sun</div>
+                                    <div class="calendar-weekday">Mon</div>
+                                    <div class="calendar-weekday">Tue</div>
+                                    <div class="calendar-weekday">Wed</div>
+                                    <div class="calendar-weekday">Thu</div>
+                                    <div class="calendar-weekday">Fri</div>
+                                    <div class="calendar-weekday">Sat</div>
+                                </div>
+                                <div class="calendar-days">
+                                    ${daysHtml}
+                                </div>
+                                <div class="calendar-actions">
+                                    <button class="calendar-clear" id="calendarClear">Clear</button>
+                                    <button class="calendar-save" id="calendarSave">Save</button>
+                                </div>
+                            </div>
+                        `;
+
+                        // Navigation event listeners
+                        modal.querySelector('#calendarPrev').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            viewDate.setMonth(viewDate.getMonth() - 1);
+                            renderCalendar();
+                        });
+
+                        modal.querySelector('#calendarNext').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            viewDate.setMonth(viewDate.getMonth() + 1);
+                            renderCalendar();
+                        });
+
+                        // Day click handlers
+                        modal.querySelectorAll('.calendar-day').forEach(dayEl => {
+                            dayEl.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                const dateStr = dayEl.dataset.date;
+                                selectedDate = new Date(dateStr + 'T12:00:00');
+
+                                // If clicking other month day, navigate to that month
+                                if (dayEl.classList.contains('other-month')) {
+                                    viewDate = new Date(selectedDate);
+                                }
+
+                                renderCalendar();
+                            });
+                        });
+
+                        // Clear button
+                        modal.querySelector('#calendarClear').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            selectedDate = null;
+                            this.updateTask(taskId, section, quadrant, 'deadline', '');
+                            modal.remove();
+                            resolve(null);
+                        });
+
+                        // Save button
+                        modal.querySelector('#calendarSave').addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (selectedDate) {
+                                const isoDate = selectedDate.toISOString();
+                                this.updateTask(taskId, section, quadrant, 'deadline', isoDate);
+                                modal.remove();
+                                resolve(isoDate);
+                            } else {
+                                modal.remove();
+                                resolve(null);
+                            }
+                        });
+                    };
+
+                    document.body.appendChild(modal);
+                    renderCalendar();
+
+                    // Close on backdrop click
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            modal.remove();
+                            resolve(null);
+                        }
+                    });
+                });
+            }
+
+            // Format deadline for display (shorter format without time)
+            formatDeadline(dateString) {
+                if (!dateString) return '';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            }
+
             async initFirebase() {
                 const initialized = await this.firebase.initialize();
                 if (initialized) {
@@ -2538,7 +2909,7 @@
                 taskEl.dataset.section = task.section;
 
                 const createdDate = this.formatDate(task.created);
-                const deadlineDate = task.deadline ? this.formatDate(task.deadline) : 'No deadline';
+                const deadlineDisplay = task.deadline ? `Due: ${this.formatDeadline(task.deadline)}` : 'Set Deadline';
 
                 // Build subtasks HTML
                 let subtasksHTML = '';
@@ -2555,20 +2926,26 @@
                     subtasksHTML += '</div>';
                 }
 
+                // Build description HTML - only show if not empty
+                const descriptionHTML = task.description
+                    ? `<div class="task-description" contenteditable="true" data-field="description">${task.description}</div>`
+                    : '';
+
                 taskEl.innerHTML = `
                     <div class="task-header">
                         <div class="drag-handle" title="Drag to reorder">⋮⋮</div>
                         <input type="checkbox" class="task-checkbox">
                         <div class="task-title" contenteditable="true" data-field="title">${task.title}</div>
                         <div class="task-actions">
+                            <button class="task-btn edit-btn" title="Edit">✎</button>
                             <button class="task-btn delete-btn" title="Delete">×</button>
                         </div>
                     </div>
-                    ${task.description ? `<div class="task-description" contenteditable="true" data-field="description">${task.description}</div>` : '<div class="task-description" contenteditable="true" data-field="description" style="color: #aaa;">Click to add description...</div>'}
+                    ${descriptionHTML}
                     ${subtasksHTML}
                     <button class="add-subtask-btn">+ Add subtask</button>
                     <div class="task-meta">
-                        <span class="task-deadline" title="Deadline">📅 ${deadlineDate}</span>
+                        <span class="task-deadline clickable" title="Click to set deadline">📅 ${deadlineDisplay}</span>
                         <span title="Created">🕒 ${createdDate}</span>
                     </div>
                 `;
@@ -2784,6 +3161,31 @@
                         this.deleteTask(task.id, task.section, task.quadrant, taskEl);
                     }
                 });
+
+                // Edit button - allows editing description
+                const editBtn = taskEl.querySelector('.edit-btn');
+                if (editBtn) {
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const currentDesc = task.description || '';
+                        const newDesc = prompt('Edit description:', currentDesc);
+                        if (newDesc !== null) {
+                            this.updateTask(task.id, task.section, task.quadrant, 'description', newDesc.trim());
+                            this.renderSectionTasks(task.section);
+                        }
+                    });
+                }
+
+                // Deadline click - open calendar picker
+                const deadlineEl = taskEl.querySelector('.task-deadline');
+                if (deadlineEl) {
+                    deadlineEl.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const result = await this.showCalendarPicker(task.id, task.section, task.quadrant, task.deadline);
+                        // Re-render the section to update the deadline display
+                        this.renderSectionTasks(task.section);
+                    });
+                }
 
                 // Add subtask button
                 const addSubtaskBtn = taskEl.querySelector('.add-subtask-btn');
