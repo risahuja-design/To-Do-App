@@ -620,6 +620,128 @@
             display: none;
         }
 
+        /* Section Tabs Navigation */
+        .section-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 2px 10px var(--shadow);
+            border: 1px solid var(--light-sage);
+        }
+
+        .section-tab {
+            background: transparent;
+            color: var(--text-dark);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: none;
+        }
+
+        .section-tab:hover {
+            background: var(--hover);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .section-tab.active {
+            background: var(--vibrant-olive);
+            color: white;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .section-tab.active:hover {
+            background: var(--yellow-green);
+        }
+
+        /* Section Container */
+        .section-container {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--light-sage);
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--vibrant-olive);
+            letter-spacing: -0.3px;
+            text-align: center;
+        }
+
+        .section-divider {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--sage-green), transparent);
+            margin: 30px 0;
+        }
+
+        /* Archive Section Headers */
+        .archive-section {
+            margin-bottom: 30px;
+        }
+
+        .archive-section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-sage);
+        }
+
+        .archive-section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--vibrant-olive);
+        }
+
+        .archive-section-badge {
+            background: var(--sage-green);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Responsive Tabs */
+        @media (max-width: 768px) {
+            .section-tabs {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+
+            .section-tab {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+                flex: 1;
+                min-width: 100px;
+                text-align: center;
+            }
+
+            .section-title {
+                font-size: 1.3rem;
+            }
+        }
+
         /* Sync Indicator */
         .sync-indicator {
             position: fixed;
@@ -1050,61 +1172,134 @@
             </div>
         </div>
 
-        <div class="controls">
-            <button id="toggleViewBtn" class="secondary">View Archive</button>
+        <!-- Section Tabs -->
+        <div class="section-tabs">
+            <button class="section-tab active" data-section="office">Office</button>
+            <button class="section-tab" data-section="personal">Personal</button>
+            <button class="section-tab" data-section="archive">Archive</button>
         </div>
 
-        <div id="matrixView">
+        <!-- Office Section -->
+        <div id="officeSection" class="section-container">
+            <div class="section-header">
+                <div class="section-title">Office</div>
+            </div>
             <div class="matrix">
-                <div class="quadrant" data-quadrant="urgent-important">
+                <div class="quadrant" data-quadrant="urgent-important" data-section="office">
                     <div class="quadrant-header">
                         <div class="quadrant-title">Urgent & Important</div>
                     </div>
-                    <div class="task-list" id="urgent-important"></div>
+                    <div class="task-list" id="office-urgent-important"></div>
                     <div class="add-task-inline">
-                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-important">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-important" data-section="office">
                     </div>
                 </div>
 
-                <div class="quadrant" data-quadrant="not-urgent-important">
+                <div class="quadrant" data-quadrant="not-urgent-important" data-section="office">
                     <div class="quadrant-header">
                         <div class="quadrant-title">Not Urgent, but Important</div>
                     </div>
-                    <div class="task-list" id="not-urgent-important"></div>
+                    <div class="task-list" id="office-not-urgent-important"></div>
                     <div class="add-task-inline">
-                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-important">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-important" data-section="office">
                     </div>
                 </div>
 
-                <div class="quadrant" data-quadrant="urgent-not-important">
+                <div class="quadrant" data-quadrant="urgent-not-important" data-section="office">
                     <div class="quadrant-header">
                         <div class="quadrant-title">Urgent, but Not Important</div>
                     </div>
-                    <div class="task-list" id="urgent-not-important"></div>
+                    <div class="task-list" id="office-urgent-not-important"></div>
                     <div class="add-task-inline">
-                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-not-important">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-not-important" data-section="office">
                     </div>
                 </div>
 
-                <div class="quadrant" data-quadrant="not-urgent-not-important">
+                <div class="quadrant" data-quadrant="not-urgent-not-important" data-section="office">
                     <div class="quadrant-header">
                         <div class="quadrant-title">Not Urgent & Not Important</div>
                     </div>
-                    <div class="task-list" id="not-urgent-not-important"></div>
+                    <div class="task-list" id="office-not-urgent-not-important"></div>
                     <div class="add-task-inline">
-                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-not-important">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-not-important" data-section="office">
                     </div>
                 </div>
             </div>
         </div>
 
-        <div id="archiveView" class="hidden">
+        <!-- Personal Section -->
+        <div id="personalSection" class="section-container hidden">
+            <div class="section-header">
+                <div class="section-title">Personal</div>
+            </div>
+            <div class="matrix">
+                <div class="quadrant" data-quadrant="urgent-important" data-section="personal">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Urgent & Important</div>
+                    </div>
+                    <div class="task-list" id="personal-urgent-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-important" data-section="personal">
+                    </div>
+                </div>
+
+                <div class="quadrant" data-quadrant="not-urgent-important" data-section="personal">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Not Urgent, but Important</div>
+                    </div>
+                    <div class="task-list" id="personal-not-urgent-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-important" data-section="personal">
+                    </div>
+                </div>
+
+                <div class="quadrant" data-quadrant="urgent-not-important" data-section="personal">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Urgent, but Not Important</div>
+                    </div>
+                    <div class="task-list" id="personal-urgent-not-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="urgent-not-important" data-section="personal">
+                    </div>
+                </div>
+
+                <div class="quadrant" data-quadrant="not-urgent-not-important" data-section="personal">
+                    <div class="quadrant-header">
+                        <div class="quadrant-title">Not Urgent & Not Important</div>
+                    </div>
+                    <div class="task-list" id="personal-not-urgent-not-important"></div>
+                    <div class="add-task-inline">
+                        <input type="text" placeholder="+ Add task..." data-quadrant="not-urgent-not-important" data-section="personal">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Archive Section -->
+        <div id="archiveSection" class="section-container hidden">
             <div class="archive">
                 <div class="archive-header">
                     <div class="archive-title">Completed Tasks</div>
                     <button id="clearArchiveBtn" class="secondary">Delete All Completed</button>
                 </div>
-                <div id="archiveList"></div>
+
+                <!-- Office Archive -->
+                <div class="archive-section" id="officeArchiveSection">
+                    <div class="archive-section-header">
+                        <div class="archive-section-title">Office</div>
+                        <span class="archive-section-badge" id="officeArchiveCount">0</span>
+                    </div>
+                    <div id="officeArchiveList"></div>
+                </div>
+
+                <!-- Personal Archive -->
+                <div class="archive-section" id="personalArchiveSection">
+                    <div class="archive-section-header">
+                        <div class="archive-section-title">Personal</div>
+                        <span class="archive-section-badge" id="personalArchiveCount">0</span>
+                    </div>
+                    <div id="personalArchiveList"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1312,36 +1507,83 @@
             constructor() {
                 this.tasks = this.loadTasks();
                 this.archive = this.loadArchive();
-                this.currentView = 'matrix';
+                this.currentSection = 'office'; // Current active section: office, personal, archive
                 this.pinManager = new PINManager();
                 this.firebase = new FirebaseManager(this.pinManager);
                 this.syncEnabled = false;
                 this.lastSyncTime = 0;
                 this.pinModal = null;
+                this.sections = ['office', 'personal'];
+                this.quadrants = ['urgent-important', 'not-urgent-important', 'urgent-not-important', 'not-urgent-not-important'];
 
-                // Migrate existing tasks to have order field
-                this.migrateTasksOrder();
+                // Migrate existing tasks to new structure and add order field
+                this.migrateTasks();
                 this.init();
             }
 
-            // Migrate existing tasks to have order field if they don't have one
-            migrateTasksOrder() {
+            // Migrate existing tasks to new section-based structure
+            migrateTasks() {
                 let needsSave = false;
-                const quadrants = ['urgent-important', 'not-urgent-important', 'urgent-not-important', 'not-urgent-not-important'];
 
-                quadrants.forEach(quadrant => {
-                    if (this.tasks[quadrant]) {
-                        this.tasks[quadrant].forEach((task, index) => {
-                            if (task.order === undefined) {
-                                task.order = index;
-                                needsSave = true;
-                            }
-                        });
-                    }
+                // Check if tasks are in old format (no sections)
+                if (this.tasks && !this.tasks.office && !this.tasks.personal) {
+                    // Old format detected, migrate to new format
+                    const oldTasks = this.tasks;
+                    this.tasks = {
+                        office: {},
+                        personal: {}
+                    };
+
+                    // Move old tasks to office section
+                    this.quadrants.forEach(quadrant => {
+                        if (oldTasks[quadrant] && Array.isArray(oldTasks[quadrant])) {
+                            this.tasks.office[quadrant] = oldTasks[quadrant];
+                        }
+                    });
+
+                    needsSave = true;
+                }
+
+                // Ensure both sections exist
+                if (!this.tasks.office) this.tasks.office = {};
+                if (!this.tasks.personal) this.tasks.personal = {};
+
+                // Migrate archive to new format if needed
+                if (this.archive && Array.isArray(this.archive)) {
+                    const oldArchive = this.archive;
+                    this.archive = {
+                        office: oldArchive,
+                        personal: []
+                    };
+                    needsSave = true;
+                }
+
+                // Ensure both archive sections exist
+                if (!this.archive.office) this.archive.office = [];
+                if (!this.archive.personal) this.archive.personal = [];
+
+                // Migrate tasks to have order field
+                this.sections.forEach(section => {
+                    this.quadrants.forEach(quadrant => {
+                        if (this.tasks[section][quadrant]) {
+                            this.tasks[section][quadrant].forEach((task, index) => {
+                                if (task.order === undefined) {
+                                    task.order = index;
+                                    needsSave = true;
+                                }
+                                // Ensure section is set on each task
+                                if (!task.section) {
+                                    task.section = section;
+                                    needsSave = true;
+                                }
+                            });
+                        }
+                    });
                 });
 
                 if (needsSave) {
                     localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
+                    localStorage.setItem('eisenhowerArchive', JSON.stringify(this.archive));
                 }
             }
 
@@ -1358,12 +1600,55 @@
                     // PIN hash is already in localStorage, so we can proceed
                 }
 
-                this.renderTasks();
+                this.renderAllTasks();
                 this.renderArchive();
                 this.attachEventListeners();
+                this.initTabSwitching();
                 this.initDashboard();
                 await this.initFirebase();
                 this.initPWA();
+            }
+
+            // Initialize tab switching functionality
+            initTabSwitching() {
+                const tabs = document.querySelectorAll('.section-tab');
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const section = tab.dataset.section;
+                        this.switchSection(section);
+                    });
+                });
+            }
+
+            // Switch between sections
+            switchSection(section) {
+                this.currentSection = section;
+
+                // Update tab active state
+                document.querySelectorAll('.section-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.dataset.section === section) {
+                        tab.classList.add('active');
+                    }
+                });
+
+                // Show/hide sections
+                const officeSection = document.getElementById('officeSection');
+                const personalSection = document.getElementById('personalSection');
+                const archiveSection = document.getElementById('archiveSection');
+
+                officeSection.classList.add('hidden');
+                personalSection.classList.add('hidden');
+                archiveSection.classList.add('hidden');
+
+                if (section === 'office') {
+                    officeSection.classList.remove('hidden');
+                } else if (section === 'personal') {
+                    personalSection.classList.remove('hidden');
+                } else if (section === 'archive') {
+                    archiveSection.classList.remove('hidden');
+                    this.renderArchive();
+                }
             }
 
             createPinModal(isSetup = true) {
@@ -1875,10 +2160,13 @@
                         const currentTime = Date.now();
                         if (currentTime - this.lastSyncTime > 1000) { // Avoid sync loops
                             this.tasks = data;
+                            // Ensure synced data has proper structure
+                            if (!this.tasks.office) this.tasks.office = {};
+                            if (!this.tasks.personal) this.tasks.personal = {};
                             // Ensure synced tasks have order field
-                            this.migrateTasksOrder();
+                            this.migrateTasks();
                             localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
-                            this.renderTasks();
+                            this.renderAllTasks();
                         }
                     });
 
@@ -1886,6 +2174,9 @@
                         const currentTime = Date.now();
                         if (currentTime - this.lastSyncTime > 1000) {
                             this.archive = data;
+                            // Ensure synced archive has proper structure
+                            if (!this.archive.office) this.archive.office = [];
+                            if (!this.archive.personal) this.archive.personal = [];
                             localStorage.setItem('eisenhowerArchive', JSON.stringify(this.archive));
                             this.renderArchive();
                         }
@@ -2043,33 +2334,40 @@
 
             // Add new task
             addTask(taskData) {
-                if (!this.tasks[taskData.quadrant]) {
-                    this.tasks[taskData.quadrant] = [];
+                const section = taskData.section || 'office';
+                const quadrant = taskData.quadrant;
+
+                if (!this.tasks[section]) {
+                    this.tasks[section] = {};
+                }
+                if (!this.tasks[section][quadrant]) {
+                    this.tasks[section][quadrant] = [];
                 }
 
                 // New tasks get order at the end of the list
-                const order = this.tasks[taskData.quadrant].length;
+                const order = this.tasks[section][quadrant].length;
 
                 const task = {
                     id: this.generateId(),
                     title: taskData.title,
                     description: taskData.description || '',
                     deadline: taskData.deadline || '',
-                    quadrant: taskData.quadrant,
+                    quadrant: quadrant,
+                    section: section,
                     created: new Date().toISOString(),
                     subtasks: [],
                     order: order
                 };
 
-                this.tasks[task.quadrant].push(task);
+                this.tasks[section][quadrant].push(task);
                 this.saveTasks();
-                this.renderTasks();
+                this.renderSectionTasks(section);
             }
 
             // Add subtask
-            addSubtask(taskId, quadrant, subtaskText) {
-                if (this.tasks[quadrant]) {
-                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+            addSubtask(taskId, section, quadrant, subtaskText) {
+                if (this.tasks[section] && this.tasks[section][quadrant]) {
+                    const task = this.tasks[section][quadrant].find(t => t.id === taskId);
                     if (task) {
                         if (!task.subtasks) task.subtasks = [];
                         task.subtasks.push({
@@ -2078,46 +2376,46 @@
                             completed: false
                         });
                         this.saveTasks();
-                        this.renderTasks();
+                        this.renderSectionTasks(section);
                     }
                 }
             }
 
             // Toggle subtask completion
-            toggleSubtask(taskId, quadrant, subtaskId) {
-                if (this.tasks[quadrant]) {
-                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+            toggleSubtask(taskId, section, quadrant, subtaskId) {
+                if (this.tasks[section] && this.tasks[section][quadrant]) {
+                    const task = this.tasks[section][quadrant].find(t => t.id === taskId);
                     if (task && task.subtasks) {
                         const subtask = task.subtasks.find(st => st.id === subtaskId);
                         if (subtask) {
                             subtask.completed = !subtask.completed;
                             this.saveTasks();
-                            this.renderTasks();
+                            this.renderSectionTasks(section);
                         }
                     }
                 }
             }
 
             // Delete task
-            deleteTask(taskId, quadrant, taskElement) {
-                if (this.tasks[quadrant]) {
+            deleteTask(taskId, section, quadrant, taskElement) {
+                if (this.tasks[section] && this.tasks[section][quadrant]) {
                     // Add fade-out animation
                     taskElement.classList.add('deleting');
 
                     setTimeout(() => {
-                        this.tasks[quadrant] = this.tasks[quadrant].filter(t => t.id !== taskId);
+                        this.tasks[section][quadrant] = this.tasks[section][quadrant].filter(t => t.id !== taskId);
                         this.saveTasks();
-                        this.renderTasks();
+                        this.renderSectionTasks(section);
                     }, 300);
                 }
             }
 
             // Complete task (move to archive)
-            completeTask(taskId, quadrant, taskElement) {
-                if (this.tasks[quadrant]) {
-                    const taskIndex = this.tasks[quadrant].findIndex(t => t.id === taskId);
+            completeTask(taskId, section, quadrant, taskElement) {
+                if (this.tasks[section] && this.tasks[section][quadrant]) {
+                    const taskIndex = this.tasks[section][quadrant].findIndex(t => t.id === taskId);
                     if (taskIndex !== -1) {
-                        const task = this.tasks[quadrant][taskIndex];
+                        const task = this.tasks[section][quadrant][taskIndex];
 
                         // Add strikethrough immediately
                         taskElement.classList.add('completing');
@@ -2128,11 +2426,12 @@
 
                             setTimeout(() => {
                                 task.completed = new Date().toISOString();
-                                this.archive.unshift(task);
-                                this.tasks[quadrant].splice(taskIndex, 1);
+                                if (!this.archive[section]) this.archive[section] = [];
+                                this.archive[section].unshift(task);
+                                this.tasks[section][quadrant].splice(taskIndex, 1);
                                 this.saveTasks();
                                 this.saveArchive();
-                                this.renderTasks();
+                                this.renderSectionTasks(section);
                                 this.renderArchive();
                             }, 500);
                         }, 1000);
@@ -2140,74 +2439,74 @@
                 }
             }
 
-            // Move task between quadrants
-            moveTask(taskId, fromQuadrant, toQuadrant, insertIndex = -1) {
+            // Move task between quadrants (within same section only)
+            moveTask(taskId, section, fromQuadrant, toQuadrant, insertIndex = -1) {
                 if (fromQuadrant === toQuadrant) return;
 
-                const taskIndex = this.tasks[fromQuadrant]?.findIndex(t => t.id === taskId);
-                if (taskIndex !== -1) {
-                    const task = this.tasks[fromQuadrant][taskIndex];
+                const taskIndex = this.tasks[section]?.[fromQuadrant]?.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1 && taskIndex !== undefined) {
+                    const task = this.tasks[section][fromQuadrant][taskIndex];
                     task.quadrant = toQuadrant;
 
-                    if (!this.tasks[toQuadrant]) {
-                        this.tasks[toQuadrant] = [];
+                    if (!this.tasks[section][toQuadrant]) {
+                        this.tasks[section][toQuadrant] = [];
                     }
 
                     // Remove from old quadrant
-                    this.tasks[fromQuadrant].splice(taskIndex, 1);
+                    this.tasks[section][fromQuadrant].splice(taskIndex, 1);
 
                     // Insert at specific position or at end
-                    if (insertIndex >= 0 && insertIndex <= this.tasks[toQuadrant].length) {
-                        this.tasks[toQuadrant].splice(insertIndex, 0, task);
+                    if (insertIndex >= 0 && insertIndex <= this.tasks[section][toQuadrant].length) {
+                        this.tasks[section][toQuadrant].splice(insertIndex, 0, task);
                     } else {
-                        this.tasks[toQuadrant].push(task);
+                        this.tasks[section][toQuadrant].push(task);
                     }
 
                     // Update order values for the target quadrant
-                    this.updateTaskOrder(toQuadrant);
-                    this.updateTaskOrder(fromQuadrant);
+                    this.updateTaskOrder(section, toQuadrant);
+                    this.updateTaskOrder(section, fromQuadrant);
 
                     this.saveTasks();
-                    this.renderTasks();
+                    this.renderSectionTasks(section);
                 }
             }
 
             // Reorder task within the same quadrant
-            reorderTask(taskId, quadrant, newIndex) {
-                if (!this.tasks[quadrant]) return;
+            reorderTask(taskId, section, quadrant, newIndex) {
+                if (!this.tasks[section] || !this.tasks[section][quadrant]) return;
 
-                const taskIndex = this.tasks[quadrant].findIndex(t => t.id === taskId);
+                const taskIndex = this.tasks[section][quadrant].findIndex(t => t.id === taskId);
                 if (taskIndex === -1) return;
 
                 // Remove the task from its current position
-                const [task] = this.tasks[quadrant].splice(taskIndex, 1);
+                const [task] = this.tasks[section][quadrant].splice(taskIndex, 1);
 
                 // Adjust index if the task was before the target position
                 const adjustedIndex = taskIndex < newIndex ? newIndex - 1 : newIndex;
 
                 // Insert at the new position
-                const insertAt = Math.max(0, Math.min(adjustedIndex, this.tasks[quadrant].length));
-                this.tasks[quadrant].splice(insertAt, 0, task);
+                const insertAt = Math.max(0, Math.min(adjustedIndex, this.tasks[section][quadrant].length));
+                this.tasks[section][quadrant].splice(insertAt, 0, task);
 
                 // Update order values
-                this.updateTaskOrder(quadrant);
+                this.updateTaskOrder(section, quadrant);
 
                 this.saveTasks();
-                this.renderTasks();
+                this.renderSectionTasks(section);
             }
 
             // Update order field for all tasks in a quadrant
-            updateTaskOrder(quadrant) {
-                if (!this.tasks[quadrant]) return;
-                this.tasks[quadrant].forEach((task, index) => {
+            updateTaskOrder(section, quadrant) {
+                if (!this.tasks[section] || !this.tasks[section][quadrant]) return;
+                this.tasks[section][quadrant].forEach((task, index) => {
                     task.order = index;
                 });
             }
 
             // Update task field
-            updateTask(taskId, quadrant, field, value) {
-                if (this.tasks[quadrant]) {
-                    const task = this.tasks[quadrant].find(t => t.id === taskId);
+            updateTask(taskId, section, quadrant, field, value) {
+                if (this.tasks[section] && this.tasks[section][quadrant]) {
+                    const task = this.tasks[section][quadrant].find(t => t.id === taskId);
                     if (task) {
                         task[field] = value;
                         this.saveTasks();
@@ -2236,6 +2535,7 @@
                 taskEl.draggable = true;
                 taskEl.dataset.taskId = task.id;
                 taskEl.dataset.quadrant = task.quadrant;
+                taskEl.dataset.section = task.section;
 
                 const createdDate = this.formatDate(task.created);
                 const deadlineDate = task.deadline ? this.formatDate(task.deadline) : 'No deadline';
@@ -2282,6 +2582,7 @@
                     e.dataTransfer.effectAllowed = 'move';
                     e.dataTransfer.setData('text/plain', task.id);
                     e.dataTransfer.setData('application/x-task-quadrant', task.quadrant);
+                    e.dataTransfer.setData('application/x-task-section', task.section);
 
                     // Mark the task list as reordering
                     const taskList = taskEl.closest('.task-list');
@@ -2434,16 +2735,21 @@
 
                     if (placeholder && taskList) {
                         const currentQuadrant = task.quadrant;
+                        const currentSection = task.section;
                         const placeholderQuadrant = placeholder.closest('.quadrant')?.dataset.quadrant;
+                        const placeholderSection = placeholder.closest('.quadrant')?.dataset.section;
 
-                        if (placeholderQuadrant && placeholderQuadrant !== currentQuadrant) {
-                            // Moving to different quadrant
-                            this.moveTask(task.id, currentQuadrant, placeholderQuadrant);
-                        } else {
-                            // Reordering within same quadrant
-                            const tasks = Array.from(taskList.querySelectorAll('.task:not(.dragging)'));
-                            const placeholderIndex = Array.from(taskList.children).indexOf(placeholder);
-                            this.reorderTask(task.id, currentQuadrant, placeholderIndex);
+                        // Only allow moving within the same section
+                        if (placeholderSection === currentSection) {
+                            if (placeholderQuadrant && placeholderQuadrant !== currentQuadrant) {
+                                // Moving to different quadrant in same section
+                                this.moveTask(task.id, currentSection, currentQuadrant, placeholderQuadrant);
+                            } else {
+                                // Reordering within same quadrant
+                                const tasks = Array.from(taskList.querySelectorAll('.task:not(.dragging)'));
+                                const placeholderIndex = Array.from(taskList.children).indexOf(placeholder);
+                                this.reorderTask(task.id, currentSection, currentQuadrant, placeholderIndex);
+                            }
                         }
                     }
 
@@ -2467,7 +2773,7 @@
                 checkbox.addEventListener('change', (e) => {
                     e.stopPropagation();
                     if (e.target.checked) {
-                        this.completeTask(task.id, task.quadrant, taskEl);
+                        this.completeTask(task.id, task.section, task.quadrant, taskEl);
                     }
                 });
 
@@ -2475,7 +2781,7 @@
                 taskEl.querySelector('.delete-btn').addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (confirm('Are you sure you want to delete this task?')) {
-                        this.deleteTask(task.id, task.quadrant, taskEl);
+                        this.deleteTask(task.id, task.section, task.quadrant, taskEl);
                     }
                 });
 
@@ -2485,7 +2791,7 @@
                     e.stopPropagation();
                     const subtaskText = prompt('Enter subtask:');
                     if (subtaskText && subtaskText.trim()) {
-                        this.addSubtask(task.id, task.quadrant, subtaskText.trim());
+                        this.addSubtask(task.id, task.section, task.quadrant, subtaskText.trim());
                     }
                 });
 
@@ -2496,7 +2802,7 @@
                         e.stopPropagation();
                         const subtaskEl = e.target.closest('.subtask');
                         const subtaskId = subtaskEl.dataset.subtaskId;
-                        this.toggleSubtask(task.id, task.quadrant, subtaskId);
+                        this.toggleSubtask(task.id, task.section, task.quadrant, subtaskId);
                     });
                 });
 
@@ -2507,7 +2813,7 @@
                         const fieldName = e.target.dataset.field;
                         const newValue = e.target.textContent.trim();
                         if (fieldName && newValue && newValue !== 'Click to add description...') {
-                            this.updateTask(task.id, task.quadrant, fieldName, newValue);
+                            this.updateTask(task.id, task.section, task.quadrant, fieldName, newValue);
                         }
                     });
 
@@ -2533,15 +2839,23 @@
                 return taskEl;
             }
 
-            // Render tasks
-            renderTasks() {
-                const quadrants = ['urgent-important', 'not-urgent-important', 'urgent-not-important', 'not-urgent-not-important'];
+            // Render all tasks for all sections
+            renderAllTasks() {
+                this.sections.forEach(section => {
+                    this.renderSectionTasks(section);
+                });
+            }
 
-                quadrants.forEach(quadrant => {
-                    const container = document.getElementById(quadrant);
+            // Render tasks for a specific section
+            renderSectionTasks(section) {
+                this.quadrants.forEach(quadrant => {
+                    const containerId = `${section}-${quadrant}`;
+                    const container = document.getElementById(containerId);
+                    if (!container) return;
+
                     container.innerHTML = '';
 
-                    const tasks = this.tasks[quadrant] || [];
+                    const tasks = this.tasks[section]?.[quadrant] || [];
 
                     // Create a sorted copy for rendering (don't mutate original array)
                     const sortedTasks = [...tasks].sort((a, b) => {
@@ -2556,6 +2870,8 @@
                         container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div>No tasks yet</div>';
                     } else {
                         sortedTasks.forEach(task => {
+                            // Ensure task has section set
+                            task.section = section;
                             container.appendChild(this.createTaskElement(task));
                         });
                     }
@@ -2563,37 +2879,58 @@
             }
 
             // Delete archived task
-            deleteArchivedTask(taskId, taskElement) {
+            deleteArchivedTask(taskId, section, taskElement) {
                 if (confirm('Delete this task permanently?')) {
                     // Add fade-out animation
                     taskElement.classList.add('deleting');
 
                     setTimeout(() => {
-                        this.archive = this.archive.filter(t => t.id !== taskId);
+                        if (this.archive[section]) {
+                            this.archive[section] = this.archive[section].filter(t => t.id !== taskId);
+                        }
                         this.saveArchive();
-                        this.renderArchive();
+                        this.renderSectionArchive(section);
                     }, 300);
                 }
             }
 
             // Delete all completed tasks
             deleteAllCompleted() {
-                if (confirm('Delete all completed tasks? This cannot be undone.')) {
-                    this.archive = [];
+                if (confirm('Delete all completed tasks from both Office and Personal? This cannot be undone.')) {
+                    this.archive = {
+                        office: [],
+                        personal: []
+                    };
                     this.saveArchive();
                     this.renderArchive();
                 }
             }
 
-            // Render archive
+            // Render archive for all sections
             renderArchive() {
-                const archiveList = document.getElementById('archiveList');
-                archiveList.innerHTML = '';
+                this.sections.forEach(section => {
+                    this.renderSectionArchive(section);
+                });
+            }
 
-                if (this.archive.length === 0) {
+            // Render archive for a specific section
+            renderSectionArchive(section) {
+                const archiveList = document.getElementById(`${section}ArchiveList`);
+                const countBadge = document.getElementById(`${section}ArchiveCount`);
+                if (!archiveList) return;
+
+                archiveList.innerHTML = '';
+                const archive = this.archive[section] || [];
+
+                // Update count badge
+                if (countBadge) {
+                    countBadge.textContent = archive.length;
+                }
+
+                if (archive.length === 0) {
                     archiveList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✨</div>No completed tasks yet</div>';
                 } else {
-                    this.archive.forEach(task => {
+                    archive.forEach(task => {
                         const taskEl = document.createElement('div');
                         taskEl.className = 'archive-task';
 
@@ -2604,7 +2941,7 @@
                             <div class="task-header">
                                 <div class="task-title">${task.title}</div>
                                 <div class="task-actions">
-                                    <button class="task-btn delete-archived-btn" data-task-id="${task.id}" title="Delete">×</button>
+                                    <button class="task-btn delete-archived-btn" data-task-id="${task.id}" data-section="${section}" title="Delete">×</button>
                                 </div>
                             </div>
                             ${task.description ? `<div class="task-description">${task.description}</div>` : ''}
@@ -2617,30 +2954,11 @@
                         // Add delete button event listener
                         const deleteBtn = taskEl.querySelector('.delete-archived-btn');
                         deleteBtn.addEventListener('click', () => {
-                            this.deleteArchivedTask(task.id, taskEl);
+                            this.deleteArchivedTask(task.id, section, taskEl);
                         });
 
                         archiveList.appendChild(taskEl);
                     });
-                }
-            }
-
-            // Toggle view
-            toggleView() {
-                const matrixView = document.getElementById('matrixView');
-                const archiveView = document.getElementById('archiveView');
-                const toggleBtn = document.getElementById('toggleViewBtn');
-
-                if (this.currentView === 'matrix') {
-                    matrixView.classList.add('hidden');
-                    archiveView.classList.remove('hidden');
-                    toggleBtn.textContent = 'View Matrix';
-                    this.currentView = 'archive';
-                } else {
-                    matrixView.classList.remove('hidden');
-                    archiveView.classList.add('hidden');
-                    toggleBtn.textContent = 'View Archive';
-                    this.currentView = 'matrix';
                 }
             }
 
@@ -2657,21 +2975,18 @@
                     input.addEventListener('keypress', (e) => {
                         if (e.key === 'Enter' && e.target.value.trim()) {
                             const quadrant = e.target.dataset.quadrant;
+                            const section = e.target.dataset.section;
                             const taskData = {
                                 title: e.target.value.trim(),
                                 description: '',
                                 deadline: '',
-                                quadrant: quadrant
+                                quadrant: quadrant,
+                                section: section
                             };
                             this.addTask(taskData);
                             e.target.value = '';
                         }
                     });
-                });
-
-                // Toggle view
-                document.getElementById('toggleViewBtn').addEventListener('click', () => {
-                    this.toggleView();
                 });
 
                 // Delete all completed
@@ -2683,13 +2998,20 @@
                 const quadrants = document.querySelectorAll('.quadrant');
                 quadrants.forEach(quadrant => {
                     const taskList = quadrant.querySelector('.task-list');
+                    const quadrantSection = quadrant.dataset.section;
 
                     quadrant.addEventListener('dragover', (e) => {
                         e.preventDefault();
+
+                        // Only allow drag over if it's the same section
+                        const draggingTask = document.querySelector('.task.dragging');
+                        if (draggingTask && draggingTask.dataset.section !== quadrantSection) {
+                            return; // Don't allow cross-section dragging
+                        }
+
                         quadrant.classList.add('drag-over');
 
                         // If dragging over empty space in task list, show placeholder at end
-                        const draggingTask = document.querySelector('.task.dragging');
                         if (draggingTask && taskList) {
                             const rect = taskList.getBoundingClientRect();
                             const tasks = taskList.querySelectorAll('.task:not(.dragging)');
@@ -2739,7 +3061,15 @@
                         if (draggingTask) {
                             const taskId = draggingTask.dataset.taskId;
                             const fromQuadrant = draggingTask.dataset.quadrant;
+                            const fromSection = draggingTask.dataset.section;
                             const toQuadrant = quadrant.dataset.quadrant;
+                            const toSection = quadrant.dataset.section;
+
+                            // Only allow drop if same section
+                            if (fromSection !== toSection) {
+                                document.querySelectorAll('.task-placeholder').forEach(p => p.remove());
+                                return;
+                            }
 
                             // Find the placeholder to determine insert position
                             const placeholder = taskList?.querySelector('.task-placeholder');
@@ -2767,11 +3097,11 @@
                             if (fromQuadrant === toQuadrant) {
                                 // Reorder within same quadrant
                                 if (insertIndex >= 0) {
-                                    this.reorderTask(taskId, fromQuadrant, insertIndex);
+                                    this.reorderTask(taskId, fromSection, fromQuadrant, insertIndex);
                                 }
                             } else {
-                                // Move to different quadrant
-                                this.moveTask(taskId, fromQuadrant, toQuadrant, insertIndex);
+                                // Move to different quadrant in same section
+                                this.moveTask(taskId, fromSection, fromQuadrant, toQuadrant, insertIndex);
                             }
                         }
 
