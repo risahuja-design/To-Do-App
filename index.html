@@ -215,16 +215,12 @@
             transform: translateY(-2px);
         }
 
-        .task.dragging {
-            opacity: 0.5;
-            cursor: grabbing;
-        }
-
         .task-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             margin-bottom: 8px;
+            gap: 4px;
         }
 
         .task-title {
@@ -315,6 +311,101 @@
 
         .task.deleting, .archive-task.deleting {
             animation: fadeOut 0.3s ease-out forwards;
+        }
+
+        /* Drag handle styles */
+        .drag-handle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            min-width: 24px;
+            height: 100%;
+            cursor: grab;
+            color: var(--sage-green);
+            font-size: 14px;
+            letter-spacing: 2px;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: color 0.2s ease;
+            margin-right: 8px;
+            padding: 4px 0;
+        }
+
+        .drag-handle:hover {
+            color: var(--vibrant-olive);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        /* Task being dragged */
+        .task.dragging {
+            opacity: 0.8;
+            cursor: grabbing;
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        .task.dragging .drag-handle {
+            cursor: grabbing;
+            color: var(--vibrant-olive);
+        }
+
+        /* Drop placeholder */
+        .task-placeholder {
+            background: var(--hover);
+            border: 2px dashed var(--yellow-green);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            min-height: 60px;
+            transition: all 0.2s ease;
+        }
+
+        /* Task list during reorder */
+        .task-list.reordering .task {
+            transition: transform 0.2s ease;
+        }
+
+        .task-list.reordering .task:not(.dragging) {
+            pointer-events: none;
+        }
+
+        /* Touch device support - long press indicator */
+        .task.touch-hold {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Mobile drag handle - larger touch target */
+        @media (max-width: 768px) {
+            .drag-handle {
+                width: 32px;
+                min-width: 32px;
+                font-size: 16px;
+                padding: 8px 0;
+            }
+        }
+
+        /* Smooth reorder animation */
+        .task.moving-up {
+            animation: moveUp 0.2s ease forwards;
+        }
+
+        .task.moving-down {
+            animation: moveDown 0.2s ease forwards;
+        }
+
+        @keyframes moveUp {
+            from { transform: translateY(10px); opacity: 0.8; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes moveDown {
+            from { transform: translateY(-10px); opacity: 0.8; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         @keyframes slideToArchive {
@@ -1227,7 +1318,31 @@
                 this.syncEnabled = false;
                 this.lastSyncTime = 0;
                 this.pinModal = null;
+
+                // Migrate existing tasks to have order field
+                this.migrateTasksOrder();
                 this.init();
+            }
+
+            // Migrate existing tasks to have order field if they don't have one
+            migrateTasksOrder() {
+                let needsSave = false;
+                const quadrants = ['urgent-important', 'not-urgent-important', 'urgent-not-important', 'not-urgent-not-important'];
+
+                quadrants.forEach(quadrant => {
+                    if (this.tasks[quadrant]) {
+                        this.tasks[quadrant].forEach((task, index) => {
+                            if (task.order === undefined) {
+                                task.order = index;
+                                needsSave = true;
+                            }
+                        });
+                    }
+                });
+
+                if (needsSave) {
+                    localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
+                }
             }
 
             async init() {
@@ -1760,6 +1875,8 @@
                         const currentTime = Date.now();
                         if (currentTime - this.lastSyncTime > 1000) { // Avoid sync loops
                             this.tasks = data;
+                            // Ensure synced tasks have order field
+                            this.migrateTasksOrder();
                             localStorage.setItem('eisenhowerTasks', JSON.stringify(this.tasks));
                             this.renderTasks();
                         }
@@ -1926,6 +2043,13 @@
 
             // Add new task
             addTask(taskData) {
+                if (!this.tasks[taskData.quadrant]) {
+                    this.tasks[taskData.quadrant] = [];
+                }
+
+                // New tasks get order at the end of the list
+                const order = this.tasks[taskData.quadrant].length;
+
                 const task = {
                     id: this.generateId(),
                     title: taskData.title,
@@ -1933,12 +2057,9 @@
                     deadline: taskData.deadline || '',
                     quadrant: taskData.quadrant,
                     created: new Date().toISOString(),
-                    subtasks: []
+                    subtasks: [],
+                    order: order
                 };
-
-                if (!this.tasks[task.quadrant]) {
-                    this.tasks[task.quadrant] = [];
-                }
 
                 this.tasks[task.quadrant].push(task);
                 this.saveTasks();
@@ -2020,7 +2141,7 @@
             }
 
             // Move task between quadrants
-            moveTask(taskId, fromQuadrant, toQuadrant) {
+            moveTask(taskId, fromQuadrant, toQuadrant, insertIndex = -1) {
                 if (fromQuadrant === toQuadrant) return;
 
                 const taskIndex = this.tasks[fromQuadrant]?.findIndex(t => t.id === taskId);
@@ -2032,11 +2153,55 @@
                         this.tasks[toQuadrant] = [];
                     }
 
-                    this.tasks[toQuadrant].push(task);
+                    // Remove from old quadrant
                     this.tasks[fromQuadrant].splice(taskIndex, 1);
+
+                    // Insert at specific position or at end
+                    if (insertIndex >= 0 && insertIndex <= this.tasks[toQuadrant].length) {
+                        this.tasks[toQuadrant].splice(insertIndex, 0, task);
+                    } else {
+                        this.tasks[toQuadrant].push(task);
+                    }
+
+                    // Update order values for the target quadrant
+                    this.updateTaskOrder(toQuadrant);
+                    this.updateTaskOrder(fromQuadrant);
+
                     this.saveTasks();
                     this.renderTasks();
                 }
+            }
+
+            // Reorder task within the same quadrant
+            reorderTask(taskId, quadrant, newIndex) {
+                if (!this.tasks[quadrant]) return;
+
+                const taskIndex = this.tasks[quadrant].findIndex(t => t.id === taskId);
+                if (taskIndex === -1) return;
+
+                // Remove the task from its current position
+                const [task] = this.tasks[quadrant].splice(taskIndex, 1);
+
+                // Adjust index if the task was before the target position
+                const adjustedIndex = taskIndex < newIndex ? newIndex - 1 : newIndex;
+
+                // Insert at the new position
+                const insertAt = Math.max(0, Math.min(adjustedIndex, this.tasks[quadrant].length));
+                this.tasks[quadrant].splice(insertAt, 0, task);
+
+                // Update order values
+                this.updateTaskOrder(quadrant);
+
+                this.saveTasks();
+                this.renderTasks();
+            }
+
+            // Update order field for all tasks in a quadrant
+            updateTaskOrder(quadrant) {
+                if (!this.tasks[quadrant]) return;
+                this.tasks[quadrant].forEach((task, index) => {
+                    task.order = index;
+                });
             }
 
             // Update task field
@@ -2092,6 +2257,7 @@
 
                 taskEl.innerHTML = `
                     <div class="task-header">
+                        <div class="drag-handle" title="Drag to reorder">⋮⋮</div>
                         <input type="checkbox" class="task-checkbox">
                         <div class="task-title" contenteditable="true" data-field="title">${task.title}</div>
                         <div class="task-actions">
@@ -2109,13 +2275,191 @@
 
                 // Drag events
                 taskEl.addEventListener('dragstart', (e) => {
-                    taskEl.classList.add('dragging');
+                    // Small delay to allow the drag image to capture properly
+                    setTimeout(() => {
+                        taskEl.classList.add('dragging');
+                    }, 0);
                     e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/html', taskEl.innerHTML);
+                    e.dataTransfer.setData('text/plain', task.id);
+                    e.dataTransfer.setData('application/x-task-quadrant', task.quadrant);
+
+                    // Mark the task list as reordering
+                    const taskList = taskEl.closest('.task-list');
+                    if (taskList) {
+                        taskList.classList.add('reordering');
+                    }
                 });
 
                 taskEl.addEventListener('dragend', (e) => {
                     taskEl.classList.remove('dragging');
+
+                    // Remove all placeholders
+                    document.querySelectorAll('.task-placeholder').forEach(p => p.remove());
+
+                    // Remove reordering class from all task lists
+                    document.querySelectorAll('.task-list.reordering').forEach(list => {
+                        list.classList.remove('reordering');
+                    });
+
+                    // Remove drag-over class from quadrants
+                    document.querySelectorAll('.quadrant.drag-over').forEach(q => {
+                        q.classList.remove('drag-over');
+                    });
+                });
+
+                // Drag over handler for reordering within task
+                taskEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const draggingTask = document.querySelector('.task.dragging');
+                    if (!draggingTask || draggingTask === taskEl) return;
+
+                    const taskList = taskEl.closest('.task-list');
+                    if (!taskList) return;
+
+                    // Get the vertical middle of the task
+                    const rect = taskEl.getBoundingClientRect();
+                    const midY = rect.top + rect.height / 2;
+
+                    // Remove any existing placeholders
+                    const existingPlaceholder = taskList.querySelector('.task-placeholder');
+
+                    // Determine if we should insert before or after
+                    if (e.clientY < midY) {
+                        // Insert before this task
+                        if (!existingPlaceholder || existingPlaceholder.nextSibling !== taskEl) {
+                            if (existingPlaceholder) existingPlaceholder.remove();
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'task-placeholder';
+                            placeholder.style.height = draggingTask.offsetHeight + 'px';
+                            taskEl.parentNode.insertBefore(placeholder, taskEl);
+                        }
+                    } else {
+                        // Insert after this task
+                        if (!existingPlaceholder || existingPlaceholder.previousSibling !== taskEl) {
+                            if (existingPlaceholder) existingPlaceholder.remove();
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'task-placeholder';
+                            placeholder.style.height = draggingTask.offsetHeight + 'px';
+                            taskEl.parentNode.insertBefore(placeholder, taskEl.nextSibling);
+                        }
+                    }
+                });
+
+                // Touch support for mobile
+                let touchTimeout = null;
+                let touchStartY = 0;
+                let isTouchDragging = false;
+
+                taskEl.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('[contenteditable="true"]') ||
+                        e.target.closest('input') ||
+                        e.target.closest('button')) {
+                        return;
+                    }
+
+                    touchStartY = e.touches[0].clientY;
+
+                    // Long press to initiate drag
+                    touchTimeout = setTimeout(() => {
+                        isTouchDragging = true;
+                        taskEl.classList.add('dragging', 'touch-hold');
+                        const taskList = taskEl.closest('.task-list');
+                        if (taskList) taskList.classList.add('reordering');
+
+                        // Vibrate for haptic feedback if supported
+                        if (navigator.vibrate) {
+                            navigator.vibrate(50);
+                        }
+                    }, 500);
+                }, { passive: true });
+
+                taskEl.addEventListener('touchmove', (e) => {
+                    if (!isTouchDragging) {
+                        // Cancel long press if user moves finger
+                        if (Math.abs(e.touches[0].clientY - touchStartY) > 10) {
+                            clearTimeout(touchTimeout);
+                        }
+                        return;
+                    }
+
+                    e.preventDefault();
+
+                    const touch = e.touches[0];
+                    const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+
+                    if (elemBelow) {
+                        const targetTask = elemBelow.closest('.task:not(.dragging)');
+                        const taskList = taskEl.closest('.task-list');
+
+                        if (targetTask && taskList && targetTask.closest('.task-list') === taskList) {
+                            const rect = targetTask.getBoundingClientRect();
+                            const midY = rect.top + rect.height / 2;
+
+                            // Remove existing placeholder
+                            const existingPlaceholder = taskList.querySelector('.task-placeholder');
+                            if (existingPlaceholder) existingPlaceholder.remove();
+
+                            // Create new placeholder
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'task-placeholder';
+                            placeholder.style.height = taskEl.offsetHeight + 'px';
+
+                            if (touch.clientY < midY) {
+                                targetTask.parentNode.insertBefore(placeholder, targetTask);
+                            } else {
+                                targetTask.parentNode.insertBefore(placeholder, targetTask.nextSibling);
+                            }
+                        }
+
+                        // Check if dragging to a different quadrant
+                        const targetQuadrant = elemBelow.closest('.quadrant');
+                        if (targetQuadrant) {
+                            document.querySelectorAll('.quadrant.drag-over').forEach(q => q.classList.remove('drag-over'));
+                            targetQuadrant.classList.add('drag-over');
+                        }
+                    }
+                }, { passive: false });
+
+                taskEl.addEventListener('touchend', (e) => {
+                    clearTimeout(touchTimeout);
+
+                    if (!isTouchDragging) return;
+
+                    isTouchDragging = false;
+                    taskEl.classList.remove('dragging', 'touch-hold');
+
+                    const taskList = taskEl.closest('.task-list');
+                    const placeholder = document.querySelector('.task-placeholder');
+
+                    if (placeholder && taskList) {
+                        const currentQuadrant = task.quadrant;
+                        const placeholderQuadrant = placeholder.closest('.quadrant')?.dataset.quadrant;
+
+                        if (placeholderQuadrant && placeholderQuadrant !== currentQuadrant) {
+                            // Moving to different quadrant
+                            this.moveTask(task.id, currentQuadrant, placeholderQuadrant);
+                        } else {
+                            // Reordering within same quadrant
+                            const tasks = Array.from(taskList.querySelectorAll('.task:not(.dragging)'));
+                            const placeholderIndex = Array.from(taskList.children).indexOf(placeholder);
+                            this.reorderTask(task.id, currentQuadrant, placeholderIndex);
+                        }
+                    }
+
+                    // Cleanup
+                    document.querySelectorAll('.task-placeholder').forEach(p => p.remove());
+                    document.querySelectorAll('.task-list.reordering').forEach(list => list.classList.remove('reordering'));
+                    document.querySelectorAll('.quadrant.drag-over').forEach(q => q.classList.remove('drag-over'));
+                });
+
+                taskEl.addEventListener('touchcancel', () => {
+                    clearTimeout(touchTimeout);
+                    isTouchDragging = false;
+                    taskEl.classList.remove('dragging', 'touch-hold');
+                    document.querySelectorAll('.task-placeholder').forEach(p => p.remove());
+                    document.querySelectorAll('.task-list.reordering').forEach(list => list.classList.remove('reordering'));
+                    document.querySelectorAll('.quadrant.drag-over').forEach(q => q.classList.remove('drag-over'));
                 });
 
                 // Checkbox to archive
@@ -2199,10 +2543,19 @@
 
                     const tasks = this.tasks[quadrant] || [];
 
-                    if (tasks.length === 0) {
+                    // Create a sorted copy for rendering (don't mutate original array)
+                    const sortedTasks = [...tasks].sort((a, b) => {
+                        if (a.order !== undefined && b.order !== undefined) {
+                            return a.order - b.order;
+                        }
+                        // Fallback to creation date for tasks without order
+                        return new Date(a.created) - new Date(b.created);
+                    });
+
+                    if (sortedTasks.length === 0) {
                         container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div>No tasks yet</div>';
                     } else {
-                        tasks.forEach(task => {
+                        sortedTasks.forEach(task => {
                             container.appendChild(this.createTaskElement(task));
                         });
                     }
@@ -2329,13 +2682,53 @@
                 // Drag and drop
                 const quadrants = document.querySelectorAll('.quadrant');
                 quadrants.forEach(quadrant => {
+                    const taskList = quadrant.querySelector('.task-list');
+
                     quadrant.addEventListener('dragover', (e) => {
                         e.preventDefault();
                         quadrant.classList.add('drag-over');
+
+                        // If dragging over empty space in task list, show placeholder at end
+                        const draggingTask = document.querySelector('.task.dragging');
+                        if (draggingTask && taskList) {
+                            const rect = taskList.getBoundingClientRect();
+                            const tasks = taskList.querySelectorAll('.task:not(.dragging)');
+                            const placeholder = taskList.querySelector('.task-placeholder');
+
+                            // Check if we're below all tasks
+                            let belowAllTasks = true;
+                            tasks.forEach(task => {
+                                const taskRect = task.getBoundingClientRect();
+                                if (e.clientY < taskRect.bottom) {
+                                    belowAllTasks = false;
+                                }
+                            });
+
+                            // If we're in empty space at the bottom, add placeholder at end
+                            if (belowAllTasks && e.clientY > rect.top) {
+                                const existingPlaceholder = taskList.querySelector('.task-placeholder');
+                                const lastTask = tasks[tasks.length - 1];
+
+                                if (!existingPlaceholder || (lastTask && existingPlaceholder.previousSibling !== lastTask)) {
+                                    if (existingPlaceholder) existingPlaceholder.remove();
+                                    const newPlaceholder = document.createElement('div');
+                                    newPlaceholder.className = 'task-placeholder';
+                                    newPlaceholder.style.height = draggingTask.offsetHeight + 'px';
+                                    taskList.appendChild(newPlaceholder);
+                                }
+                            }
+                        }
                     });
 
                     quadrant.addEventListener('dragleave', (e) => {
-                        quadrant.classList.remove('drag-over');
+                        // Only remove drag-over if we're actually leaving the quadrant
+                        const relatedTarget = e.relatedTarget;
+                        if (!quadrant.contains(relatedTarget)) {
+                            quadrant.classList.remove('drag-over');
+                            // Remove placeholder from this quadrant
+                            const placeholder = taskList?.querySelector('.task-placeholder');
+                            if (placeholder) placeholder.remove();
+                        }
                     });
 
                     quadrant.addEventListener('drop', (e) => {
@@ -2348,8 +2741,42 @@
                             const fromQuadrant = draggingTask.dataset.quadrant;
                             const toQuadrant = quadrant.dataset.quadrant;
 
-                            this.moveTask(taskId, fromQuadrant, toQuadrant);
+                            // Find the placeholder to determine insert position
+                            const placeholder = taskList?.querySelector('.task-placeholder');
+                            let insertIndex = -1;
+
+                            if (placeholder) {
+                                // Calculate insert index based on placeholder position
+                                const children = Array.from(taskList.children).filter(
+                                    el => el !== draggingTask && el.classList.contains('task')
+                                );
+                                const placeholderIndex = Array.from(taskList.children).indexOf(placeholder);
+
+                                // Count how many tasks are before the placeholder
+                                insertIndex = 0;
+                                for (let i = 0; i < placeholderIndex; i++) {
+                                    const child = taskList.children[i];
+                                    if (child.classList.contains('task') && child !== draggingTask) {
+                                        insertIndex++;
+                                    }
+                                }
+
+                                placeholder.remove();
+                            }
+
+                            if (fromQuadrant === toQuadrant) {
+                                // Reorder within same quadrant
+                                if (insertIndex >= 0) {
+                                    this.reorderTask(taskId, fromQuadrant, insertIndex);
+                                }
+                            } else {
+                                // Move to different quadrant
+                                this.moveTask(taskId, fromQuadrant, toQuadrant, insertIndex);
+                            }
                         }
+
+                        // Clean up all placeholders
+                        document.querySelectorAll('.task-placeholder').forEach(p => p.remove());
                     });
                 });
             }
