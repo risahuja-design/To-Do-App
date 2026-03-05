@@ -149,6 +149,7 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             transition: all 0.2s ease;
             border-left: 4px solid var(--sage-green-light);
+            position: relative;
         }
 
         .task:hover {
@@ -158,6 +159,26 @@
 
         .task.dragging {
             opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--border-color);
+            font-size: 1.1rem;
+            padding: 2px 6px 2px 0;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .drag-handle:hover {
+            color: var(--sage-green);
+        }
+
+        .drag-handle:active {
             cursor: grabbing;
         }
 
@@ -235,6 +256,99 @@
 
         .task-deadline:hover {
             background: var(--hover);
+        }
+
+        .subtasks {
+            margin-top: 8px;
+            padding-left: 4px;
+        }
+
+        .subtask {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+            font-size: 0.88rem;
+            color: var(--text-dark);
+        }
+
+        .subtask input[type="checkbox"] {
+            width: auto;
+            padding: 0;
+            cursor: pointer;
+            accent-color: var(--sage-green);
+        }
+
+        .subtask-text {
+            flex: 1;
+            cursor: text;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .subtask-text:hover {
+            background: var(--hover);
+        }
+
+        .subtask-text.done {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .subtask-delete {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            padding: 2px 4px;
+            border-radius: 4px;
+            box-shadow: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .subtask:hover .subtask-delete {
+            opacity: 1;
+        }
+
+        .subtask-delete:hover {
+            color: #c0392b;
+            background: var(--hover);
+            transform: none;
+        }
+
+        .add-subtask {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .add-subtask input {
+            flex: 1;
+            padding: 4px 8px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--warm-beige);
+        }
+
+        .add-subtask-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--sage-green);
+            font-size: 0.85rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            box-shadow: none;
+            white-space: nowrap;
+        }
+
+        .add-subtask-btn:hover {
+            background: var(--hover);
+            transform: none;
         }
 
         .modal {
@@ -666,8 +780,18 @@
                 const createdDate = this.formatDate(task.created);
                 const deadlineDate = task.deadline ? this.formatDate(task.deadline) : 'No deadline';
 
+                const subtasks = task.subtasks || [];
+                const subtasksHtml = subtasks.map((st, i) => `
+                    <div class="subtask" data-subtask-index="${i}">
+                        <input type="checkbox" ${st.done ? 'checked' : ''} data-subtask-index="${i}">
+                        <span class="subtask-text ${st.done ? 'done' : ''}" contenteditable="true" data-subtask-index="${i}">${st.text}</span>
+                        <button class="subtask-delete" data-subtask-index="${i}" title="Remove">×</button>
+                    </div>
+                `).join('');
+
                 taskEl.innerHTML = `
                     <div class="task-header">
+                        <div class="drag-handle" title="Drag to move">⠿</div>
                         <div class="task-title" contenteditable="true" data-field="title">${task.title}</div>
                         <div class="task-actions">
                             <button class="task-btn complete-btn" title="Mark Complete">✓</button>
@@ -675,13 +799,20 @@
                         </div>
                     </div>
                     ${task.description ? `<div class="task-description" contenteditable="true" data-field="description">${task.description}</div>` : '<div class="task-description" contenteditable="true" data-field="description" style="color: #aaa;">Click to add description...</div>'}
+                    <div class="subtasks">
+                        ${subtasksHtml}
+                        <div class="add-subtask">
+                            <input type="text" placeholder="Add subtask..." class="subtask-input">
+                            <button class="add-subtask-btn">+ Add</button>
+                        </div>
+                    </div>
                     <div class="task-meta">
                         <span class="task-deadline" title="Deadline">📅 ${deadlineDate}</span>
                         <span title="Created">🕒 ${createdDate}</span>
                     </div>
                 `;
 
-                // Drag events
+                // Drag events - works from handle and entire task
                 taskEl.addEventListener('dragstart', (e) => {
                     taskEl.classList.add('dragging');
                     e.dataTransfer.effectAllowed = 'move';
@@ -690,6 +821,12 @@
 
                 taskEl.addEventListener('dragend', (e) => {
                     taskEl.classList.remove('dragging');
+                });
+
+                // Drag handle also triggers drag (handle is inside draggable parent)
+                const dragHandle = taskEl.querySelector('.drag-handle');
+                dragHandle.addEventListener('mousedown', () => {
+                    taskEl.draggable = true;
                 });
 
                 // Complete button
@@ -733,6 +870,82 @@
                         setTimeout(() => {
                             taskEl.draggable = true;
                         }, 100);
+                    });
+                });
+
+                // Subtask: add new
+                const subtaskInput = taskEl.querySelector('.subtask-input');
+                const addSubtaskBtn = taskEl.querySelector('.add-subtask-btn');
+
+                const addSubtask = () => {
+                    const text = subtaskInput.value.trim();
+                    if (!text) return;
+                    if (!task.subtasks) task.subtasks = [];
+                    task.subtasks.push({ text, done: false });
+                    this.saveTasks();
+                    this.renderTasks();
+                };
+
+                addSubtaskBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    addSubtask();
+                });
+
+                subtaskInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSubtask();
+                    }
+                });
+
+                // Prevent drag when interacting with subtask inputs
+                subtaskInput.addEventListener('mousedown', () => {
+                    taskEl.draggable = false;
+                });
+                subtaskInput.addEventListener('mouseup', () => {
+                    setTimeout(() => { taskEl.draggable = true; }, 100);
+                });
+
+                // Subtask: toggle done
+                taskEl.querySelectorAll('.subtask input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', (e) => {
+                        const idx = parseInt(e.target.dataset.subtaskIndex);
+                        task.subtasks[idx].done = e.target.checked;
+                        this.saveTasks();
+                        this.renderTasks();
+                    });
+                });
+
+                // Subtask: edit text
+                taskEl.querySelectorAll('.subtask-text').forEach(el => {
+                    el.addEventListener('blur', (e) => {
+                        const idx = parseInt(e.target.dataset.subtaskIndex);
+                        const newText = e.target.textContent.trim();
+                        if (newText) {
+                            task.subtasks[idx].text = newText;
+                            this.saveTasks();
+                        }
+                    });
+                    el.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            e.target.blur();
+                        }
+                    });
+                    el.addEventListener('mousedown', () => { taskEl.draggable = false; });
+                    el.addEventListener('mouseup', () => {
+                        setTimeout(() => { taskEl.draggable = true; }, 100);
+                    });
+                });
+
+                // Subtask: delete
+                taskEl.querySelectorAll('.subtask-delete').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const idx = parseInt(e.target.dataset.subtaskIndex);
+                        task.subtasks.splice(idx, 1);
+                        this.saveTasks();
+                        this.renderTasks();
                     });
                 });
 
